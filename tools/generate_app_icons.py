@@ -1,4 +1,5 @@
-from PIL import Image, ImageDraw\nimport os
+from PIL import Image, ImageDraw
+import os
 
 def make_icon(kind, output):
     size = 256
@@ -30,5 +31,8 @@ def make_icon(kind, output):
         draw.rounded_rectangle((119, 162, 165, 175), radius=6, fill="white")
     image.save(output, format="ICO", sizes=[(256,256), (128,128), (64,64), (48,48), (32,32), (16,16)])
 
-os.makedirs("PowerShellEnhancedManager/src/Assets", exist_ok=True)\nos.makedirs("CMDEnhancedManager/CMDEnhancedManager/Assets", exist_ok=True)\n\nmake_icon("SHELL", "PowerShellEnhancedManager/src/Assets/SHELL.ico")
+os.makedirs("PowerShellEnhancedManager/src/Assets", exist_ok=True)
+os.makedirs("CMDEnhancedManager/CMDEnhancedManager/Assets", exist_ok=True)
+
+make_icon("SHELL", "PowerShellEnhancedManager/src/Assets/SHELL.ico")
 make_icon("CMD", "CMDEnhancedManager/CMDEnhancedManager/Assets/CMD.ico")
