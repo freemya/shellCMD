@@ -35,6 +35,7 @@ public partial class MainWindow : Window
             GPTBrowser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
             GPTBrowser.CoreWebView2.Settings.IsStatusBarEnabled = false;
             GPTBrowser.CoreWebView2.Settings.IsZoomControlEnabled = true;
+            GPTBrowser.ZoomFactor = 0.85;
             GPTBrowser.CoreWebView2.NavigationCompleted += (_, _) =>
             {
                 LoadingOverlay.Visibility = Visibility.Collapsed;
