@@ -1,61 +1,60 @@
 using System;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace PowerShellEnhancedManager;
 
 public partial class MainWindow
 {
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    private HwndSource? _windowSource;
+    private const int WmNcHitTest = 0x0084;
+    private const int HtLeft = 10, HtRight = 11, HtTop = 12;
+    private const int HtTopLeft = 13, HtTopRight = 14, HtBottom = 15;
+    private const int HtBottomLeft = 16, HtBottomRight = 17;
+
+    private void Window_SourceInitialized(object? sender, EventArgs e)
     {
-        ApplyWindowRegion();
+        _windowSource = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        _windowSource?.AddHook(WindowFrameHook);
+        UpdateWindowFrameAppearance();
     }
 
-    private void ApplyWindowRegion()
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        UpdateWindowFrameAppearance();
+
+    private void UpdateWindowFrameAppearance()
     {
-        if (!IsLoaded)
-            return;
-
-        var handle = new WindowInteropHelper(this).Handle;
-        if (handle == IntPtr.Zero)
-            return;
-
-        if (WindowState == WindowState.Maximized ||
-            ActualWidth <= 0 || ActualHeight <= 0)
-        {
-            SetWindowRgn(handle, IntPtr.Zero, true);
-            return;
-        }
-
-        double scaleX = 1.0;
-        double scaleY = 1.0;
-        var source = PresentationSource.FromVisual(this);
-        if (source?.CompositionTarget != null)
-        {
-            scaleX = source.CompositionTarget.TransformToDevice.M11;
-            scaleY = source.CompositionTarget.TransformToDevice.M22;
-        }
-
-        int width = Math.Max(1, (int)Math.Ceiling(ActualWidth * scaleX));
-        int height = Math.Max(1, (int)Math.Ceiling(ActualHeight * scaleY));
-        int radius = Math.Max(1, (int)Math.Round(16 * Math.Min(scaleX, scaleY)));
-
-        IntPtr region = CreateRoundRectRgn(
-            0, 0, width + 1, height + 1, radius * 2, radius * 2);
-
-        if (region != IntPtr.Zero && SetWindowRgn(handle, region, true) == 0)
-            DeleteObject(region);
+        if (WindowFrame == null || ActualWidth <= 0 || ActualHeight <= 0) return;
+        double radius = WindowState == WindowState.Maximized ? 0 : 14;
+        WindowFrame.CornerRadius = new CornerRadius(radius);
+        WindowFrame.Clip = new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight), radius, radius);
     }
 
-    [DllImport("gdi32.dll", SetLastError = true)]
-    private static extern IntPtr CreateRoundRectRgn(
-        int left, int top, int right, int bottom, int ellipseWidth, int ellipseHeight);
+    private IntPtr WindowFrameHook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message != WmNcHitTest || WindowState != WindowState.Normal) return IntPtr.Zero;
+        long packed = lParam.ToInt64();
+        int sx = unchecked((short)(packed & 0xFFFF));
+        int sy = unchecked((short)((packed >> 16) & 0xFFFF));
+        Point p;
+        try { p = PointFromScreen(new Point(sx, sy)); }
+        catch { return IntPtr.Zero; }
 
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool redraw);
+        const double grip = 8.0;
+        bool l = p.X >= 0 && p.X < grip, r = p.X <= ActualWidth && p.X > ActualWidth - grip;
+        bool t = p.Y >= 0 && p.Y < grip, b = p.Y <= ActualHeight && p.Y > ActualHeight - grip;
+        int hit = t && l ? HtTopLeft : t && r ? HtTopRight : b && l ? HtBottomLeft :
+                  b && r ? HtBottomRight : l ? HtLeft : r ? HtRight : t ? HtTop : b ? HtBottom : 0;
+        if (hit == 0) return IntPtr.Zero;
+        handled = true;
+        return new IntPtr(hit);
+    }
 
-    [DllImport("gdi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DeleteObject(IntPtr hObject);
+    protected override void OnClosed(EventArgs e)
+    {
+        _windowSource?.RemoveHook(WindowFrameHook);
+        _windowSource = null;
+        base.OnClosed(e);
+    }
 }
