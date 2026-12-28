@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         object? sender,
         EventArgs e)
     {
+        UpdateWindowFrameAppearance();
         UpdateMaximizeButton();
     }
 
