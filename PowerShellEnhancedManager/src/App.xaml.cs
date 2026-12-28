@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Text;
 using System.Threading.Tasks;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -12,8 +13,13 @@ namespace PowerShellEnhancedManager;
 
 public partial class App : Application
 {
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+
     protected override async void OnStartup(StartupEventArgs e)
     {
+        // Use a fresh taskbar identity so Windows does not reuse the previous pinned icon group.
+        _ = SetCurrentProcessExplicitAppUserModelID("freemya.SHELL.TaskbarIconV2");
         base.OnStartup(e);
 
         if (e.Args.Length == 3 && e.Args[0] == "--admin-helper")
