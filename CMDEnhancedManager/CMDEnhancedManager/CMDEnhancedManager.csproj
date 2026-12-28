@@ -6,10 +6,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>CMDEnhancedManager</RootNamespace>
-    <AssemblyName>CMDEnhancedManager</AssemblyName>\n    <ApplicationIcon>Assets\\CMD.ico</ApplicationIcon>
+    <AssemblyName>CMDEnhancedManager</AssemblyName>
+    <ApplicationIcon>Assets\CMD.ico</ApplicationIcon>
   </PropertyGroup>
 
-  <ItemGroup>\n    <Resource Include="Assets\\CMD.ico" />
+  <ItemGroup>
+    <Resource Include="Assets\CMD.ico" />
     <Compile Remove="backup_before_incremental_output_20261218_161538/**/*.cs" />
     <Page Remove="backup_before_incremental_output_20261218_161538/**/*.xaml" />
     <ApplicationDefinition Remove="backup_before_incremental_output_20261218_161538/**/*.xaml" />
