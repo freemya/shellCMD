@@ -7,6 +7,7 @@ on:
     paths:
       - 'CMDEnhancedManager/**'
       - 'PowerShellEnhancedManager/**'
+      - 'tools/generate_app_icons.py'
       - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 
