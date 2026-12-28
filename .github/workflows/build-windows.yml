@@ -24,11 +24,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # Framework-dependent publish: do not bundle the .NET runtime.
+      # Target PCs need the .NET 10 Desktop Runtime installed.
       - name: Publish CMD
-        run: dotnet publish CMDEnhancedManager/CMDEnhancedManager/CMDEnhancedManager.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/CMD
+        run: dotnet publish CMDEnhancedManager/CMDEnhancedManager/CMDEnhancedManager.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/CMD
 
       - name: Publish SHELL
-        run: dotnet publish PowerShellEnhancedManager/src/PowerShellEnhancedManager.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/SHELL
+        run: dotnet publish PowerShellEnhancedManager/src/PowerShellEnhancedManager.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/SHELL
 
       - name: Package applications
         shell: pwsh
@@ -39,7 +41,7 @@ jobs:
       - name: Upload runnable packages
         uses: actions/upload-artifact@v4
         with:
-          name: SHELL-CMD-Windows-x64
+          name: SHELL-CMD-Windows-x64-framework-dependent
           path: |
             CMD-win-x64.zip
             SHELL-win-x64.zip
