@@ -25,13 +25,13 @@ public partial class MainWindow
 
     private void UpdateWindowFrameAppearance()
     {
-        if (WindowFrame == null || ActualWidth <= 0 || ActualHeight <= 0)
+        if (WindowFrame == null || WindowFrame.ActualWidth <= 0 || WindowFrame.ActualHeight <= 0)
             return;
 
         double radius = WindowState == WindowState.Maximized ? 0 : 14;
         WindowFrame.CornerRadius = new CornerRadius(radius);
         WindowFrame.Clip = new RectangleGeometry(
-            new Rect(0, 0, ActualWidth, ActualHeight), radius, radius);
+            new Rect(0, 0, WindowFrame.ActualWidth, WindowFrame.ActualHeight), radius, radius);
     }
 
     private IntPtr WindowFrameHook(IntPtr hwnd, int message, IntPtr wParam,
