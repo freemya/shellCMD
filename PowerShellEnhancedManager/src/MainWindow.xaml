@@ -15,17 +15,7 @@
         FontFamily="Segoe UI"
         Loaded="Window_Loaded">
 
-    <Window.Icon>
-        <DrawingImage>
-            <DrawingImage.Drawing>
-                <DrawingGroup>
-                    <GeometryDrawing Brush="#FF211B3A" Geometry="M 7,2 H 25 Q 30,2 30,7 V 25 Q 30,30 25,30 H 7 Q 2,30 2,25 V 7 Q 2,2 7,2 Z"/>
-                    <GeometryDrawing Brush="#FFB69CFF" Geometry="M 8,8 L 15,16 L 8,24 L 5,21 L 10,16 L 5,11 Z"/>
-                    <GeometryDrawing Brush="#FFFFFFFF" Geometry="M 17,22 H 25 V 25 H 17 Z"/>
-                </DrawingGroup>
-            </DrawingImage.Drawing>
-        </DrawingImage>
-    </Window.Icon>
+    <Window.Icon>\n        <BitmapImage UriSource="pack://application:,,,/Assets/SHELL.ico"/>\n    </Window.Icon>
 
     <Window.Resources>
         <SolidColorBrush x:Key="Panel" Color="#151F31"/>
