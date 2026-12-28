@@ -51,10 +51,4 @@ public partial class MainWindow
         return new IntPtr(hit);
     }
 
-    protected override void OnClosed(EventArgs e)
-    {
-        _windowSource?.RemoveHook(WindowFrameHook);
-        _windowSource = null;
-        base.OnClosed(e);
-    }
 }
