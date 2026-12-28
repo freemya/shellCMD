@@ -1054,8 +1054,6 @@
 
                                                         <Grid Height="150" MinHeight="150">
                                                             <TextBox TextChanged="OutputTextBox_TextChanged"
-                                                                     Loaded="OutputTextBox_Loaded"
-                                                                     Unloaded="OutputTextBox_Unloaded"
                                                                      IsReadOnly="True"
                                                                      AcceptsReturn="True"
                                                                      TextWrapping="NoWrap"
