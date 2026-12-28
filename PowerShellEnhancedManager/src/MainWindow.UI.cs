@@ -104,7 +104,8 @@ public partial class MainWindow : Window
         object sender,
         RoutedEventArgs e)
     {
-        UpdateWindowFrameAppearance();RecordsItems.LayoutUpdated -= RecordsItems_LayoutUpdated;
+        UpdateWindowFrameAppearance();
+        RecordsItems.LayoutUpdated -= RecordsItems_LayoutUpdated;
         RecordsItems.LayoutUpdated += RecordsItems_LayoutUpdated;
 
         _recordsSignatureInitialized = false;
