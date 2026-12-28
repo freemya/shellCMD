@@ -6,7 +6,8 @@
         Width="1480" Height="920"
         MinWidth="1180" MinHeight="720"
         WindowStartupLocation="CenterScreen"
-        Background="#0B1120"
+        Background="Transparent"
+        AllowsTransparency="True"
         Foreground="#E7EDF7"
         WindowStyle="None"
         ResizeMode="CanResize"
@@ -436,6 +437,12 @@
         </Style>
     </Window.Resources>
 
+    <Border x:Name="WindowFrame"
+            Background="#0B1120"
+            BorderBrush="#34445D"
+            BorderThickness="1"
+            CornerRadius="14"
+            ClipToBounds="True">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="44"/>
@@ -1188,4 +1195,5 @@
             </Grid>
         </Grid>
     </Grid>
+    </Border>
 </Window>
