@@ -24,7 +24,7 @@ public partial class MainWindow : Window
         try
         {
             if (!Directory.Exists(Path.GetPathRoot(DataDirectory)))
-                throw new DirectoryNotFoundException("未检测到 D 盘。请确认 D:\GPTLocalAgentData 存储目录所在磁盘可用。");
+                throw new DirectoryNotFoundException("未检测到 D 盘。请确认 D:\\GPTLocalAgentData 存储目录所在磁盘可用。");
 
             Directory.CreateDirectory(DataDirectory);
             Directory.CreateDirectory(WebViewDirectory);
