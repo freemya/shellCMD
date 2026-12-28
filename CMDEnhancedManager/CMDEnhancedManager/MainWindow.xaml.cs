@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace CMDEnhancedManager;
@@ -134,6 +135,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyExecutableIcon();
         SizeChanged += Window_SizeChanged;
         SourceInitialized += Window_SourceInitialized;
 
