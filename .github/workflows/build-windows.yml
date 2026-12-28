@@ -1,4 +1,5 @@
 name: Build Windows Apps
+# Generate distinct SHELL and CMD icon resources before publishing.
 
 on:
   push:
