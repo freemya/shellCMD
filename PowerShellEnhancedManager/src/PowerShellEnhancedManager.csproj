@@ -7,8 +7,12 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>PowerShellEnhancedManager</AssemblyName>\n    <ApplicationIcon>Assets\\SHELL.ico</ApplicationIcon>
+    <AssemblyName>PowerShellEnhancedManager</AssemblyName>
+    <ApplicationIcon>Assets\SHELL.ico</ApplicationIcon>
     <RootNamespace>PowerShellEnhancedManager</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>\n    <Resource Include="Assets\\SHELL.ico" />\n  </ItemGroup>\n</Project>
+  <ItemGroup>
+    <Resource Include="Assets\SHELL.ico" />
+  </ItemGroup>
+</Project>
