@@ -1,9 +1,11 @@
 using System;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 
 namespace GPT;
@@ -12,12 +14,103 @@ public partial class MainWindow : Window
 {
     private const string DataDirectory = @"D:\GPTLocalAgentData";
     private const string WebViewDirectory = @"D:\GPTLocalAgentData\WebView2";
+    private static readonly string WindowSettingsPath =
+        Path.Combine(AppContext.BaseDirectory, "window-settings.json");
+    private readonly DispatcherTimer _windowSettingsTimer =
+        new() { Interval = TimeSpan.FromMilliseconds(500) };
+
+    private sealed class WindowSettings
+    {
+        public double Width { get; set; }
+        public double Height { get; set; }
+        public double Left { get; set; }
+        public double Top { get; set; }
+        public bool IsMaximized { get; set; }
+    }
 
     public MainWindow()
     {
         InitializeComponent();
+        RestoreWindowSettings();
+        _windowSettingsTimer.Tick += (_, _) =>
+        {
+            _windowSettingsTimer.Stop();
+            SaveWindowSettings();
+        };
         SizeChanged += Window_SizeChanged;
+        SizeChanged += (_, _) => ScheduleWindowSettingsSave();
+        StateChanged += (_, _) => ScheduleWindowSettingsSave();
+        Closing += (_, _) =>
+        {
+            _windowSettingsTimer.Stop();
+            SaveWindowSettings();
+        };
         Loaded += MainWindow_Loaded;
+    }
+
+    private void RestoreWindowSettings()
+    {
+        try
+        {
+            if (!File.Exists(WindowSettingsPath))
+                return;
+
+            var settings = JsonSerializer.Deserialize<WindowSettings>(
+                File.ReadAllText(WindowSettingsPath));
+            if (settings == null ||
+                !double.IsFinite(settings.Width) || !double.IsFinite(settings.Height) ||
+                !double.IsFinite(settings.Left) || !double.IsFinite(settings.Top) ||
+                settings.Width < MinWidth || settings.Height < MinHeight ||
+                settings.Width > 10000 || settings.Height > 10000)
+                return;
+
+            Width = settings.Width;
+            Height = settings.Height;
+            Left = settings.Left;
+            Top = settings.Top;
+            if (settings.IsMaximized)
+                WindowState = WindowState.Maximized;
+        }
+        catch
+        {
+            // Ignore invalid or inaccessible settings and use the XAML defaults.
+        }
+    }
+
+    private void ScheduleWindowSettingsSave()
+    {
+        _windowSettingsTimer.Stop();
+        _windowSettingsTimer.Start();
+    }
+
+    private void SaveWindowSettings()
+    {
+        try
+        {
+            var bounds = WindowState == WindowState.Normal ? RestoreBounds : RestoreBounds;
+            if (bounds.Width < MinWidth || bounds.Height < MinHeight ||
+                !double.IsFinite(bounds.Left) || !double.IsFinite(bounds.Top))
+                return;
+
+            var settings = new WindowSettings
+            {
+                Width = bounds.Width,
+                Height = bounds.Height,
+                Left = bounds.Left,
+                Top = bounds.Top,
+                IsMaximized = WindowState == WindowState.Maximized
+            };
+
+            var json = JsonSerializer.Serialize(settings,
+                new JsonSerializerOptions { WriteIndented = true });
+            var tempPath = WindowSettingsPath + ".tmp";
+            File.WriteAllText(tempPath, json);
+            File.Move(tempPath, WindowSettingsPath, true);
+        }
+        catch
+        {
+            // Window preferences must never prevent the application from closing.
+        }
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
