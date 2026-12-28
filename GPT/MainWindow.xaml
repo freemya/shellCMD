@@ -85,7 +85,7 @@
                             <TextBlock Text="用户数据保存在 D:\GPTLocalAgentData" Foreground="#71839D" FontSize="10" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                         </DockPanel>
                     </Border>
-                    <wv2:WebView2 x:Name="GPTBrowser" Grid.Row="1" Margin="2,10,2,2" DefaultBackgroundColor="#0B1120"/>
+                    <wv2:WebView2 x:Name="GPTBrowser" Grid.Row="1" Margin="10,16,10,10" DefaultBackgroundColor="#0B1120"/>
                     <Grid x:Name="LoadingOverlay" Grid.Row="1" Margin="2,10,2,2" Background="#0B1120">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="正在启动网页版 GPT…" Foreground="#E7EDF7" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
