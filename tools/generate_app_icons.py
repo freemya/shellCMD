@@ -1,48 +1,38 @@
 from PIL import Image, ImageDraw
 import os
 
-# Draw at 4x resolution, then downsample each ICO frame independently.
-SCALE = 4
-BASE = 256
-SIZES = [(256, 256), (128, 128), (64, 64), (48, 48), (40, 40), (32, 32), (24, 24), (16, 16)]
-
-def rounded(draw, box, radius, fill):
-    draw.rounded_rectangle(tuple(v * SCALE for v in box), radius=radius * SCALE, fill=fill)
-
 def make_icon(kind, output):
-    n = BASE * SCALE
-    image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-
-    # Opaque, edge-to-edge tile: no transparent inset that makes the glyph
-    # look tiny in the Windows 10 taskbar.
+    size = 256
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = image.load()
+    radius = 48
+    for y in range(size):
+        for x in range(size):
+            cx = min(max(x, radius), size - radius - 1)
+            cy = min(max(y, radius), size - radius - 1)
+            if (x-cx)**2 + (y-cy)**2 <= radius**2:
+                t = (x + y) / (2 * (size - 1))
+                if kind == "SHELL":
+                    a, b = (120, 75, 255), (35, 28, 160)
+                else:
+                    a, b = (0, 205, 235), (0, 75, 190)
+                px[x, y] = tuple(round(a[i]*(1-t) + b[i]*t) for i in range(3)) + (255,)
+    draw = ImageDraw.Draw(image)
     if kind == "SHELL":
-        rounded(d, (5, 5, 251, 251), 48, (48, 37, 142, 255))
-        rounded(d, (9, 9, 247, 247), 43, (111, 77, 245, 255))
-        # Oversized PowerShell chevron and prompt bar.
-        d.line([(48, 64), (139, 128), (48, 192)], fill=(255,255,255,255),
-               width=31, joint="curve")
-        rounded(d, (137, 164, 222, 198), 13, (255,255,255,255))
-        # Small cyan accent makes the silhouette distinct at 16/24 px.
-        rounded(d, (198, 35, 225, 48), 6, (107, 235, 255, 255))
+        draw.line([(72, 78), (126, 128), (72, 178)], fill="white", width=24, joint="curve")
+        draw.rounded_rectangle((139, 163, 201, 185), radius=10, fill="white")
     else:
-        rounded(d, (5, 5, 251, 251), 48, (0, 76, 166, 255))
-        rounded(d, (9, 9, 247, 247), 43, (0, 174, 215, 255))
-        # Large terminal panel with a bold prompt; minimize fine details.
-        rounded(d, (22, 27, 234, 229), 29, (8, 29, 57, 255))
-        d.line([(59, 83), (119, 128), (59, 174)], fill=(255,255,255,255),
-               width=24, joint="curve")
-        rounded(d, (130, 165, 203, 190), 10, (255,255,255,255))
-        # A thick top bar, not tiny traffic-light dots.
-        rounded(d, (43, 43, 213, 59), 7, (110, 221, 255, 255))
-
-    # Render all sizes from the high-resolution master, preserving alpha.
-    frames = {}
-    for size, _ in SIZES:
-        frames[size] = image.resize((size, size), Image.Resampling.LANCZOS)
-    frames[256].save(output, format="ICO", sizes=SIZES)
+        draw.rounded_rectangle((44, 52, 212, 204), radius=23, fill=(240, 247, 255, 255))
+        draw.ellipse((62, 69, 82, 89), fill=(255, 70, 90, 255))
+        draw.ellipse((94, 69, 114, 89), fill=(255, 190, 40, 255))
+        draw.ellipse((126, 69, 146, 89), fill=(35, 205, 110, 255))
+        draw.rounded_rectangle((60, 105, 196, 187), radius=11, fill=(9, 28, 58, 255))
+        draw.line([(82, 124), (105, 146), (82, 168)], fill="white", width=13, joint="curve")
+        draw.rounded_rectangle((119, 162, 165, 175), radius=6, fill="white")
+    image.save(output, format="ICO", sizes=[(256,256), (128,128), (64,64), (48,48), (32,32), (16,16)])
 
 os.makedirs("PowerShellEnhancedManager/src/Assets", exist_ok=True)
 os.makedirs("CMDEnhancedManager/CMDEnhancedManager/Assets", exist_ok=True)
+
 make_icon("SHELL", "PowerShellEnhancedManager/src/Assets/SHELL.ico")
 make_icon("CMD", "CMDEnhancedManager/CMDEnhancedManager/Assets/CMD.ico")
