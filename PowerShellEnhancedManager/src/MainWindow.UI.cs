@@ -17,6 +17,21 @@ public partial class MainWindow : Window
     private bool _recordsCollapsed;
     private GridLength _expandedRecordsHeight = new GridLength(260);
 
+    private void FoldAllRecords_Click(object sender, RoutedEventArgs e)
+    {
+        if (RecordsItems?.ItemsSource is not IEnumerable<CommandRecord> records)
+            return;
+
+        var items = records.ToList();
+        bool expand = items.Any(record => !record.IsExpanded);
+
+        foreach (var record in items)
+            record.IsExpanded = expand;
+
+        if (FoldAllRecordsButton != null)
+            FoldAllRecordsButton.Content = expand ? "全部折叠" : "全部展开";
+    }
+
     private void RecordsCollapseToggle_Click(
         object sender,
         RoutedEventArgs e)
