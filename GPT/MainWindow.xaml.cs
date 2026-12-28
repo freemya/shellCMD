@@ -42,7 +42,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                "网页版 GPT 启动失败。\\n\\n请确认 D 盘可用，并已安装 Microsoft Edge WebView2 Runtime。\\n\\n详细信息：" + ex.Message,
+                "网页版 GPT 启动失败。\n\n请确认 D 盘可用，并已安装 Microsoft Edge WebView2 Runtime。\n\n详细信息：" + ex.Message,
                 "GPT 启动错误",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
