@@ -1,0 +1,38 @@
+name: Build GPT Window
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - 'GPT/**'
+      - '.github/workflows/build-gpt.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish GPT window
+        run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/GPT
+
+      - name: Package GPT window
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/GPT/* -DestinationPath GPT-win-x64.zip
+
+      - name: Upload GPT package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPT-Window-win-x64
+          path: GPT-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
