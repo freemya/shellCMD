@@ -104,14 +104,7 @@ public partial class MainWindow : Window
         object sender,
         RoutedEventArgs e)
     {
-        // WPF 的首次 SizeChanged 可能早于 HWND 完成创建；
-        // 在 Loaded 后再应用一次真正的顶层窗口区域。
-        Dispatcher.BeginInvoke(
-            DispatcherPriority.Loaded,
-            new Action(ApplyWindowRegion)
-        );
-
-        RecordsItems.LayoutUpdated -= RecordsItems_LayoutUpdated;
+        UpdateWindowFrameAppearance();RecordsItems.LayoutUpdated -= RecordsItems_LayoutUpdated;
         RecordsItems.LayoutUpdated += RecordsItems_LayoutUpdated;
 
         _recordsSignatureInitialized = false;
