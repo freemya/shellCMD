@@ -72,6 +72,7 @@ public partial class MainWindow : Window
 
     private void Window_StateChanged(object? sender, EventArgs e)
     {
+        UpdateWindowFrameAppearance();
         UpdateMaximizeButton();
     }
 
