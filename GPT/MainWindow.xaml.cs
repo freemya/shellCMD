@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SizeChanged += Window_SizeChanged;
         Loaded += MainWindow_Loaded;
     }
 
@@ -96,23 +97,6 @@ public partial class MainWindow : Window
     private void Window_StateChanged(object? sender, EventArgs e) =>
         UpdateMaximizeButton();
 
-    private void WindowFrame_SizeChanged(object sender, SizeChangedEventArgs e) =>
-        UpdateWindowFrameClip();
-
-    private void UpdateWindowFrameClip()
-    {
-        if (WindowFrame == null || WindowFrame.ActualWidth <= 0 || WindowFrame.ActualHeight <= 0)
-            return;
-
-        // WPF CornerRadius paints rounded corners but ClipToBounds remains rectangular.
-        // Apply a real rounded geometry so the title bar cannot paint over the top corners.
-        double radius = WindowState == WindowState.Maximized ? 0 : 14;
-        WindowFrame.Clip = new RectangleGeometry(
-            new Rect(0, 0, WindowFrame.ActualWidth, WindowFrame.ActualHeight),
-            radius,
-            radius);
-    }
-
     private void UpdateMaximizeButton()
     {
         if (MaximizeButton == null)
@@ -120,6 +104,6 @@ public partial class MainWindow : Window
         bool maximized = WindowState == WindowState.Maximized;
         MaximizeButton.Content = maximized ? "❐" : "□";
         MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
-        UpdateWindowFrameClip();
+        UpdateWindowFrameAppearance();
     }
 }
