@@ -14,6 +14,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace CMDEnhancedManager;
@@ -163,6 +164,32 @@ public partial class MainWindow : Window
         _timer.Start();
 
         CreateTask();
+    }
+
+    // Read the icon embedded in this executable and assign it to the WPF window.
+    private void ApplyExecutableIcon()
+    {
+        try
+        {
+            string? executablePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(executablePath))
+                return;
+
+            using var executableIcon = System.Drawing.Icon.ExtractAssociatedIcon(executablePath);
+            if (executableIcon == null)
+                return;
+
+            var iconSource = Imaging.CreateBitmapSourceFromHIcon(
+                executableIcon.Handle,
+                Int32Rect.Empty,
+                BitmapSizeOptions.FromEmptyOptions());
+            iconSource.Freeze();
+            Icon = iconSource;
+        }
+        catch
+        {
+            // Keep the pack-URI icon declared in MainWindow.xaml.
+        }
     }
 
     private void NewTask_Click(object sender, RoutedEventArgs e)
