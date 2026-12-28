@@ -10,10 +10,10 @@ function New-GptBitmap([int]$size) {
     $bg=New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect,[System.Drawing.Color]::FromArgb(255,12,25,48),[System.Drawing.Color]::FromArgb(255,24,55,90),45); $g.FillPath($bg,$path)
     $border=New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(130,100,190,255),[single](5*$scale)); $g.DrawPath($border,$path)
     $coords=@(@(256,130),@(282,230),@(382,256),@(282,282),@(256,382),@(230,282),@(130,256),@(230,230),@(256,130)); $points=New-Object 'System.Drawing.PointF[]' $coords.Count
-    for($i=0;$i -lt $coords.Count;$i++){ $points[$i]=New-Object System.Drawing.PointF([single](256+($coords[$i][0]-256)*1.25)*$scale,[single](256+($coords[$i][1]-256)*1.25)*$scale) }
+    for($i=0;$i -lt $coords.Count;$i++){ $x=256+(($coords[$i][0]-256)*1.25); $y=256+(($coords[$i][1]-256)*1.25); $points[$i]=New-Object System.Drawing.PointF([single]($x*$scale),[single]($y*$scale)) }
     $pen=New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255,107,225,255),[single](31*$scale)); $pen.LineJoin='Round'; $pen.StartCap='Round'; $pen.EndCap='Round'; $g.DrawLines($pen,$points)
     $center=New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,225,250,255)); $d=62*$scale; $g.FillEllipse($center,[single](256*$scale-$d/2),[single](256*$scale-$d/2),$d,$d)
-    $node=New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,92,190,255)); $d=34*$scale; $g.FillEllipse($node,[single]((256+(356-256)*1.25)*$scale-$d/2),[single]((256+(168-256)*1.25)*$scale-$d/2),$d,$d); $g.FillEllipse($node,[single]((256+(156-256)*1.25)*$scale-$d/2),[single]((256+(344-256)*1.25)*$scale-$d/2),$d,$d)
+    $node=New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,92,190,255)); $d=34*$scale; $g.FillEllipse($node,[single](381*$scale-$d/2),[single](146*$scale-$d/2),$d,$d); $g.FillEllipse($node,[single](131*$scale-$d/2),[single](366*$scale-$d/2),$d,$d)
     $g.Dispose(); $bg.Dispose(); $border.Dispose(); $pen.Dispose(); $center.Dispose(); $node.Dispose(); $path.Dispose(); return $bmp
 }
 $large=New-GptBitmap 512; $large.Save((Join-Path $assetDir 'GPT.png'),[System.Drawing.Imaging.ImageFormat]::Png); $large.Dispose()
