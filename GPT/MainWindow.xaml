@@ -40,7 +40,7 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="WindowFrame" Background="#0B1120" BorderBrush="#34445D" BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+    <Border x:Name="WindowFrame" Background="#0B1120" BorderBrush="#34445D" BorderThickness="1" CornerRadius="14" ClipToBounds="True" SizeChanged="WindowFrame_SizeChanged">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="44"/>
