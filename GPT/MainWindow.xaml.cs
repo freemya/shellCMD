@@ -14,6 +14,11 @@ public partial class MainWindow : Window
 {
     private const string DataDirectory = @"D:\GPTLocalAgentData";
     private const string WebViewDirectory = @"D:\GPTLocalAgentData\WebView2";
+    private const double DefaultZoomFactor = 0.85;
+    private const double MinZoomFactor = 0.70;
+    private const double MaxZoomFactor = 1.50;
+    private const double ZoomStep = 0.10;
+    private double _zoomFactor = DefaultZoomFactor;
     private static readonly string WindowSettingsPath =
         Path.Combine(AppContext.BaseDirectory, "window-settings.json");
     private readonly DispatcherTimer _windowSettingsTimer =
@@ -26,6 +31,7 @@ public partial class MainWindow : Window
         public double Left { get; set; }
         public double Top { get; set; }
         public bool IsMaximized { get; set; }
+        public double ZoomFactor { get; set; } = DefaultZoomFactor;
     }
 
     public MainWindow()
@@ -68,6 +74,8 @@ public partial class MainWindow : Window
             Height = settings.Height;
             Left = settings.Left;
             Top = settings.Top;
+            if (double.IsFinite(settings.ZoomFactor) && settings.ZoomFactor >= MinZoomFactor && settings.ZoomFactor <= MaxZoomFactor)
+                _zoomFactor = settings.ZoomFactor;
             if (settings.IsMaximized)
                 WindowState = WindowState.Maximized;
         }
@@ -98,7 +106,8 @@ public partial class MainWindow : Window
                 Height = bounds.Height,
                 Left = bounds.Left,
                 Top = bounds.Top,
-                IsMaximized = WindowState == WindowState.Maximized
+                IsMaximized = WindowState == WindowState.Maximized,
+                ZoomFactor = _zoomFactor
             };
 
             var json = JsonSerializer.Serialize(settings,
@@ -130,7 +139,7 @@ public partial class MainWindow : Window
             GPTBrowser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
             GPTBrowser.CoreWebView2.Settings.IsStatusBarEnabled = false;
             GPTBrowser.CoreWebView2.Settings.IsZoomControlEnabled = true;
-            GPTBrowser.ZoomFactor = 0.85;
+            GPTBrowser.ZoomFactor = _zoomFactor;
             GPTBrowser.Source = new Uri("https://chatgpt.com/");
         }
         catch (Exception ex)
@@ -141,6 +150,20 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
+    }
+
+    private void ZoomInButton_Click(object sender, RoutedEventArgs e) => SetZoom(_zoomFactor + ZoomStep);
+
+    private void ZoomOutButton_Click(object sender, RoutedEventArgs e) => SetZoom(_zoomFactor - ZoomStep);
+
+    private void ZoomResetButton_Click(object sender, RoutedEventArgs e) => SetZoom(DefaultZoomFactor);
+
+    private void SetZoom(double value)
+    {
+        _zoomFactor = Math.Clamp(Math.Round(value, 2), MinZoomFactor, MaxZoomFactor);
+        if (GPTBrowser?.CoreWebView2 != null)
+            GPTBrowser.ZoomFactor = _zoomFactor;
+        ScheduleWindowSettingsSave();
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
