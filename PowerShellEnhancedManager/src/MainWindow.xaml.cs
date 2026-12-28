@@ -15,6 +15,7 @@ using System.Collections.Concurrent;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace PowerShellEnhancedManager;
@@ -48,6 +49,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyExecutableIcon();
         SizeChanged += Window_SizeChanged;
         SourceInitialized += Window_SourceInitialized;
 
@@ -82,6 +84,34 @@ public partial class MainWindow : Window
         };
         _outputFlushTimer.Tick += (_, _) => FlushPendingOutputs();
         _outputFlushTimer.Start();
+    }
+
+    // Match the proven desktop-app pattern: read the icon embedded in this EXE
+    // and explicitly assign it to the actual top-level window. Keep the XAML icon
+    // as a fallback if Windows cannot extract the executable resource.
+    private void ApplyExecutableIcon()
+    {
+        try
+        {
+            string? executablePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(executablePath))
+                return;
+
+            using var executableIcon = System.Drawing.Icon.ExtractAssociatedIcon(executablePath);
+            if (executableIcon == null)
+                return;
+
+            var iconSource = Imaging.CreateBitmapSourceFromHIcon(
+                executableIcon.Handle,
+                Int32Rect.Empty,
+                BitmapSizeOptions.FromEmptyOptions());
+            iconSource.Freeze();
+            Icon = iconSource;
+        }
+        catch
+        {
+            // Keep the pack-URI icon declared in MainWindow.xaml.
+        }
     }
 
     // 每次最多从队列取出一批新增文本。
