@@ -13,6 +13,7 @@
         WindowStyle="None"
         ResizeMode="CanResize"
         StateChanged="Window_StateChanged"
+        SourceInitialized="Window_SourceInitialized"
         FontFamily="Segoe UI">
 
     <Window.Resources>
