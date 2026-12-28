@@ -17,6 +17,18 @@ public partial class MainWindow : Window
     private bool _recordsCollapsed;
     private GridLength _expandedRecordsHeight = new GridLength(260);
 
+    private void ScrollSetting_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded)
+            return;
+
+        if (AutoScrollRecordsCheckBox?.IsChecked == true)
+            ScrollRecordsToEnd_Click(sender, e);
+
+        if (AutoScrollOutputCheckBox?.IsChecked == true)
+            ScrollOutputToEnd_Click(sender, e);
+    }
+
     private void FoldAllRecords_Click(object sender, RoutedEventArgs e)
     {
         if (RecordsItems?.ItemsSource is not IEnumerable<CommandRecord> records)
