@@ -19,7 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET 10
+      - name: Generate application icons\n        run: |\n          python -m pip install --disable-pip-version-check Pillow\n          python tools/generate_app_icons.py\n\n      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
