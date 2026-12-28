@@ -76,7 +76,8 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        UpdateWindowFrameAppearance();RecordsItems.LayoutUpdated -= RecordsItems_LayoutUpdated;
+        UpdateWindowFrameAppearance();
+        RecordsItems.LayoutUpdated -= RecordsItems_LayoutUpdated;
         RecordsItems.LayoutUpdated += RecordsItems_LayoutUpdated;
         _recordsSignatureInitialized = false;
         CheckRecordsAndScroll();
