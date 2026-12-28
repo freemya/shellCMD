@@ -135,6 +135,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         SizeChanged += Window_SizeChanged;
+        SourceInitialized += Window_SourceInitialized;
 
         TaskList.AddHandler(
             ContextMenuService.ContextMenuOpeningEvent,
