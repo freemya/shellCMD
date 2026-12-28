@@ -74,7 +74,6 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
                     <Border Width="30" Height="30" CornerRadius="8" Background="#FF102B46" BorderBrush="#FF65C7FF" BorderThickness="1" VerticalAlignment="Center">
