@@ -50,7 +50,6 @@ public partial class MainWindow : Window
             _windowSettingsTimer.Stop();
             SaveWindowSettings();
         };
-        SizeChanged += Window_SizeChanged;
         SizeChanged += (_, _) => ScheduleWindowSettingsSave();
         StateChanged += (_, _) => ScheduleWindowSettingsSave();
         Closing += (_, _) =>
@@ -227,6 +226,5 @@ public partial class MainWindow : Window
         bool maximized = WindowState == WindowState.Maximized;
         MaximizeButton.Content = maximized ? "❐" : "□";
         MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
-        UpdateWindowFrameAppearance();
     }
 }
