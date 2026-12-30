@@ -1,0 +1,32 @@
+name: Build GPT Desktop UI
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - 'GPT/**'
+      - '.github/workflows/build-gpt.yml'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish GPT UI
+        run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/GPT
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/GPT/* -DestinationPath GPT-UI-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GPT-UI-win-x64
+          path: GPT-UI-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
