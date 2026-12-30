@@ -1,4 +1,5 @@
 name: Build GPT Desktop UI
+
 on:
   push:
     branches: [GPT]
@@ -16,17 +17,25 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Publish GPT UI
-        run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/GPT
-      - name: Package
-        shell: pwsh
-        run: Compress-Archive -Path artifacts/GPT/* -DestinationPath GPT-UI-win-x64.zip
-      - uses: actions/upload-artifact@v4
+
+      - name: Restore
+        run: dotnet restore GPT/GPT.csproj
+
+      - name: Build
+        run: dotnet build GPT/GPT.csproj -c Release --no-restore
+
+      - name: Publish framework-dependent Windows app
+        run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o artifacts/GPT
+
+      - name: Upload publish folder
+        uses: actions/upload-artifact@v4
         with:
-          name: GPT-UI-win-x64
-          path: GPT-UI-win-x64.zip
+          name: GPT-Desktop-win-x64
+          path: artifacts/GPT/
           if-no-files-found: error
           retention-days: 30
