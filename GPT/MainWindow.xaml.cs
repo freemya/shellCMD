@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace GPT;
 
@@ -19,6 +20,7 @@ public partial class MainWindow : Window
     private const double MaxZoomFactor = 1.50;
     private const double ZoomStep = 0.10;
     private double _zoomFactor = DefaultZoomFactor;
+    private WebView2 GPTBrowser = null!;
     private static readonly string WindowSettingsPath =
         Path.Combine(AppContext.BaseDirectory, "window-settings.json");
     private readonly DispatcherTimer _windowSettingsTimer =
@@ -37,6 +39,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        GPTBrowser = new WebView2
+        {
+            DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 11, 17, 32)
+        };
+        MainContentHost.Content = GPTBrowser;
         RestoreWindowSettings();
         _windowSettingsTimer.Tick += (_, _) =>
         {
