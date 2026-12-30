@@ -1,21 +1,20 @@
-# GPT UI Notes
+# GPT Desktop — Minimal Rounded Window
 
-The window uses a rounded dark desktop layout:
-- Window shell: 14 DIP
-- Sidebar and main canvas: 21 DIP
-- Composer: 25 DIP
-- Message cards: 19–22 DIP
-- Navigation controls: 13 DIP
+This branch is currently a minimal WPF window shell, not a chat application.
 
-## Win10-style self-drawn window
+## Retained
+- Win10-style self-drawn transparent WPF window.
+- 14-DIP rounded outer frame when windowed; square frame when maximized.
+- Custom title bar with drag, double-click maximize, minimize, maximize/restore, and close.
+- Eight-direction resize hit testing through Win32 `WM_NCHITTEST`.
 
-- The window is WPF borderless with `AllowsTransparency="True"`; no `WindowChrome` or Windows 11 DWM corner preference is used.
-- WPF draws the transparent outer area, 14-DIP rounded frame, title bar, and controls.
-- A `RectangleGeometry` clip follows the frame size to keep child content inside the rounded outline.
-- `WM_NCHITTEST` supplies the 8-DIP resize edges and corners, while the existing title-bar handlers retain dragging and double-click maximize.
-- On maximize, the frame radius and border are removed.
-- WPF layout remains in device-independent units with layout rounding and pixel snapping enabled.
+## Removed
+- Sidebar, recent-chat examples, welcome panel, feature cards, chat history mockup,
+  message bubbles, prompt composer, tool/model placeholders, share/settings controls,
+  and simulated AI responses.
+- No model/API integration, persistence, account, or other application features.
 
-The layered transparent window is a deliberate trade-off: it enables self-drawn outer corners on Windows 10, but may have different composition/performance characteristics from an opaque native window. The build does not prove edge quality. Test on Windows at 100%, 125%, 150%, and 200% DPI, plus resize and maximize/restore.
-
-The app remains a visual interaction prototype; it does not call an AI API or persist chat history.
+## Validation
+The Windows GitHub Actions workflow compiles and publishes the framework-dependent
+win-x64 application. Build success does not verify visual edge quality or runtime
+behavior; test on Windows at 100%, 125%, 150%, and 200% display scaling.
