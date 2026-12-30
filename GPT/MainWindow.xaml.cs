@@ -20,13 +20,11 @@ public partial class MainWindow : Window
     private const double MaxZoomFactor = 1.50;
     private const double ZoomStep = 0.10;
     private double _zoomFactor = DefaultZoomFactor;
-    private WebView2 GPTBrowser = null!;
+    private WebView2 _gptBrowser = null!;
     private static readonly string WindowSettingsPath =
         Path.Combine(AppContext.BaseDirectory, "window-settings.json");
     private readonly DispatcherTimer _windowSettingsTimer =
         new() { Interval = TimeSpan.FromMilliseconds(500) };
-    private readonly DispatcherTimer _webViewResizeTimer =
-        new() { Interval = TimeSpan.FromMilliseconds(250) };
 
     private sealed class WindowSettings
     {
@@ -41,35 +39,28 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        GPTBrowser = new WebView2
+        _gptBrowser = new WebView2
         {
             DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 11, 17, 32)
         };
-        MainContentHost.Content = GPTBrowser;
+        MainContentHost.Content = _gptBrowser;
         RestoreWindowSettings();
         _windowSettingsTimer.Tick += (_, _) =>
         {
             _windowSettingsTimer.Stop();
-            _webViewResizeTimer.Stop();
             SaveWindowSettings();
         };
-        SizeChanged += (_, _) =>
+        SizeChanged += (_, _) => ScheduleWindowSettingsSave();
+        LocationChanged += (_, _) =>
         {
-            ScheduleWindowSettingsSave();
-            ScheduleWebViewResizeSync();
-        };
-        _webViewResizeTimer.Tick += (_, _) =>
-        {
-            _webViewResizeTimer.Stop();
             try
             {
-                // Re-notify WebView2 after the WPF host has completed its resize.
-                // This helps refresh geometry-dependent WebView UI such as IME popups.
-                GPTBrowser.CoreWebView2Controller?.NotifyParentWindowPositionChanged();
+                // This API is for parent-window movement, not child resize.
+                _gptBrowser.CoreWebView2Controller?.NotifyParentWindowPositionChanged();
             }
             catch
             {
-                // A resize synchronization hint must never interrupt window interaction.
+                // Window movement must remain responsive if WebView2 is not initialized.
             }
         };
         StateChanged += (_, _) => ScheduleWindowSettingsSave();
@@ -112,12 +103,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ScheduleWebViewResizeSync()
-    {
-        _webViewResizeTimer.Stop();
-        _webViewResizeTimer.Start();
-    }
-
     private void ScheduleWindowSettingsSave()
     {
         _windowSettingsTimer.Stop();
@@ -128,7 +113,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var bounds = WindowState == WindowState.Normal ? RestoreBounds : RestoreBounds;
+            var bounds = RestoreBounds;
             if (bounds.Width < MinWidth || bounds.Height < MinHeight ||
                 !double.IsFinite(bounds.Left) || !double.IsFinite(bounds.Top))
                 return;
@@ -167,13 +152,13 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(WebViewDirectory);
 
             var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: WebViewDirectory);
-            await GPTBrowser.EnsureCoreWebView2Async(environment);
+            await _gptBrowser.EnsureCoreWebView2Async(environment);
 
-            GPTBrowser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
+            _gptBrowser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
             GPTBrowser.CoreWebView2.Settings.IsStatusBarEnabled = false;
             GPTBrowser.CoreWebView2.Settings.IsZoomControlEnabled = true;
-            GPTBrowser.ZoomFactor = _zoomFactor;
-            GPTBrowser.Source = new Uri("https://chatgpt.com/");
+            _gptBrowser.ZoomFactor = _zoomFactor;
+            _gptBrowser.Source = new Uri("https://chatgpt.com/");
         }
         catch (Exception ex)
         {
@@ -194,7 +179,7 @@ public partial class MainWindow : Window
     private void SetZoom(double value)
     {
         _zoomFactor = Math.Clamp(Math.Round(value, 2), MinZoomFactor, MaxZoomFactor);
-        if (GPTBrowser?.CoreWebView2 != null)
+        if (_gptBrowser?.CoreWebView2 != null)
             GPTBrowser.ZoomFactor = _zoomFactor;
         ScheduleWindowSettingsSave();
     }
