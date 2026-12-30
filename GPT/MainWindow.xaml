@@ -5,7 +5,7 @@
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="GPT"
         Icon="Assets/GPT.ico"
-        Width="1360" Height="840"
+        Width="1480" Height="920"
         MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="#0B1120"
@@ -20,7 +20,7 @@
                             CornerRadius="14"
                             GlassFrameThickness="0"
                             NonClientFrameEdges="None"
-                            ResizeBorderThickness="6"
+                            ResizeBorderThickness="4"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
@@ -69,7 +69,7 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="WindowFrame" Background="#0B1120" BorderBrush="#34445D" BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+    <Border x:Name="WindowFrame" Margin="2" Background="#0B1120" BorderBrush="#34445D" BorderThickness="1" CornerRadius="14" ClipToBounds="True">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="44"/>
