@@ -45,12 +45,8 @@ public partial class MainWindow
         };
     }
 
-    private IntPtr WindowMessageHook(
-        IntPtr hwnd,
-        int message,
-        IntPtr wParam,
-        IntPtr lParam,
-        ref bool handled)
+    private IntPtr WindowMessageHook(IntPtr hwnd, int message, IntPtr wParam,
+        IntPtr lParam, ref bool handled)
     {
         if (message != WmNcHitTest || WindowState == WindowState.Maximized ||
             ResizeMode == ResizeMode.NoResize)
@@ -70,15 +66,11 @@ public partial class MainWindow
         if (source?.CompositionTarget == null)
             return IntPtr.Zero;
 
-        // WM_NCHITTEST reports physical screen pixels; WPF layout uses DIPs.
         Point dip = source.CompositionTarget.TransformFromDevice.Transform(
             new Point(point.X, point.Y));
 
-        double x = dip.X;
-        double y = dip.Y;
-        double width = ActualWidth;
-        double height = ActualHeight;
-
+        double x = dip.X, y = dip.Y;
+        double width = ActualWidth, height = ActualHeight;
         if (x < 0 || y < 0 || x >= width || y >= height)
             return IntPtr.Zero;
 
@@ -95,9 +87,7 @@ public partial class MainWindow
                 : right ? HtRight
                 : 0;
 
-        if (hit == 0)
-            return IntPtr.Zero;
-
+        if (hit == 0) return IntPtr.Zero;
         handled = true;
         return new IntPtr(hit);
     }
@@ -111,25 +101,19 @@ public partial class MainWindow
             return;
 
         bool maximized = WindowState == WindowState.Maximized;
-        double radius = maximized ? 0 : 14;
-
+        double radius = maximized ? 0 : 18;
         WindowFrame.CornerRadius = new CornerRadius(radius);
         WindowFrame.BorderThickness = maximized ? new Thickness(0) : new Thickness(1);
 
         if (maximized)
-        {
             WindowFrame.Clip = null;
-        }
         else
         {
             var clip = new RectangleGeometry(
                 new Rect(0, 0, WindowFrame.ActualWidth, WindowFrame.ActualHeight),
-                radius,
-                radius);
+                radius, radius);
             clip.Freeze();
             WindowFrame.Clip = clip;
         }
-
-        MaximizeButton.Content = maximized ? "❐" : "□";
     }
 }
