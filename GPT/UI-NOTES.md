@@ -1,6 +1,6 @@
 # GPT Desktop — Minimal Rounded Window
 
-This branch is currently a minimal WPF window shell, not a chat application.
+This branch is currently a minimal WPF window shell, not a chat application. The client area is intentionally blank.
 
 ## Retained
 - Win10-style self-drawn transparent WPF window.
