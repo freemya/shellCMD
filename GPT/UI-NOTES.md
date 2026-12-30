@@ -1,20 +1,16 @@
-# GPT Desktop — Minimal Rounded Window
+# GPT — Native Rounded Chat UI Preview
 
-This branch is currently a minimal WPF window shell, not a chat application. The client area is intentionally blank.
+A native WPF recreation of a modern ChatGPT-style conversation page.
 
-## Retained
-- Win10-style self-drawn transparent WPF window.
-- 14-DIP rounded outer frame when windowed; square frame when maximized.
-- Custom title bar with drag, double-click maximize, minimize, maximize/restore, and close.
-- Eight-direction resize hit testing through Win32 `WM_NCHITTEST`.
+## Deliberate implementation choices
+- The interface is rendered directly with WPF XAML and C#.
+- No WebView2, browser control, HTML, JavaScript, embedded browser, hidden web window, or web runtime.
+- Rounded app silhouette, rounded navigation actions, suggestion tiles, and pill-shaped composer.
+- The app's single native WPF window is the desktop surface; there is no second/embedded window.
+- The composer demonstrates local message layout only. It does not call an AI service.
 
-## Removed
-- Sidebar, recent-chat examples, welcome panel, feature cards, chat history mockup,
-  message bubbles, prompt composer, tool/model placeholders, share/settings controls,
-  and simulated AI responses.
-- No model/API integration, persistence, account, or other application features.
+## Build
+Framework-dependent win-x64 publish. .NET 10 Desktop Runtime is required on the target PC.
 
 ## Validation
-The Windows GitHub Actions workflow compiles and publishes the framework-dependent
-win-x64 application. Build success does not verify visual edge quality or runtime
-behavior; test on Windows at 100%, 125%, 150%, and 200% display scaling.
+GitHub Actions build validates compilation and publish output only. Rounded-edge appearance and DPI behavior still require testing on Windows at 100%, 125%, 150%, and 200% scaling.
