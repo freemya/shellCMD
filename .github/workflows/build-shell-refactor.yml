@@ -1,0 +1,46 @@
+name: Build SHELL refactor preview
+
+on:
+  push:
+    branches: [refactor/powershell-src-clean]
+    paths:
+      - 'PowerShellEnhancedManager/**'
+      - '.gitignore'
+      - '.github/workflows/build-shell-refactor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore PowerShellEnhancedManager/src/PowerShellEnhancedManager.csproj
+
+      - name: Build
+        run: dotnet build PowerShellEnhancedManager/src/PowerShellEnhancedManager.csproj -c Release --no-restore
+
+      - name: Publish standalone EXE
+        run: dotnet publish PowerShellEnhancedManager/src/PowerShellEnhancedManager.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/SHELL
+
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/SHELL/* -DestinationPath SHELL-Refactor-win-x64.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHELL-Refactor-win-x64
+          path: SHELL-Refactor-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,19 @@
+# .NET / Visual Studio build output
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.cache
+
+# Runtime state and private command history
+**/data/
+**/history.json
+**/settings.json
+**/启动错误日志.txt
+
+# Local publish output
+artifacts/
+publish/
+*.zip
