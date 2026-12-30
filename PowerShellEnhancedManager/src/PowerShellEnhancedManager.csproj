@@ -8,11 +8,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PowerShellEnhancedManager</AssemblyName>
-    <ApplicationIcon>Assets\SHELL.ico</ApplicationIcon>
     <RootNamespace>PowerShellEnhancedManager</RootNamespace>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Resource Include="Assets\SHELL.ico" />
-  </ItemGroup>
 </Project>
