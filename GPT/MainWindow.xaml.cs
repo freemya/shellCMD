@@ -1,13 +1,15 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Controls;
 
 namespace GPT;
 
 public partial class MainWindow : Window
 {
+    private const string ComposerHint = "向 ChatGPT 发送消息";
+
     public MainWindow()
     {
         InitializeComponent();
@@ -20,35 +22,78 @@ public partial class MainWindow : Window
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left) return;
-        DependencyObject? current = e.OriginalSource as DependencyObject;
-        while (current != null && !ReferenceEquals(current, sender))
+        if (e.ClickCount == 2)
         {
-            if (current is Button) return;
-            current = VisualTreeHelper.GetParent(current);
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal : WindowState.Maximized;
+            return;
         }
 
-        if (e.ClickCount == 2) ToggleWindowState();
-        else
-        {
-            try { DragMove(); }
-            catch (InvalidOperationException) { }
-        }
-        e.Handled = true;
+        try { DragMove(); }
+        catch (InvalidOperationException) { }
     }
 
-    private void Minimize_Click(object sender, RoutedEventArgs e) =>
-        WindowState = WindowState.Minimized;
-
-    private void Maximize_Click(object sender, RoutedEventArgs e) =>
-        ToggleWindowState();
-
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
-    private void ToggleWindowState()
+    private void NewChat_Click(object sender, RoutedEventArgs e)
     {
-        WindowState = WindowState == WindowState.Maximized
-            ? WindowState.Normal
-            : WindowState.Maximized;
-        MaximizeButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+        MessageList.Children.Clear();
+        ConversationScroll.Visibility = Visibility.Collapsed;
+        WelcomePanel.Visibility = Visibility.Visible;
+        Composer.Clear();
+        Composer.Focus();
+    }
+
+    private void Composer_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (Composer.Text == ComposerHint) Composer.Clear();
+    }
+
+    private void Composer_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(Composer.Text)) Composer.Text = ComposerHint;
+    }
+
+    private void Composer_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            Send_Click(sender, new RoutedEventArgs());
+            e.Handled = true;
+        }
+    }
+
+    private void Send_Click(object sender, RoutedEventArgs e)
+    {
+        string prompt = Composer.Text.Trim();
+        if (string.IsNullOrWhiteSpace(prompt) || prompt == ComposerHint) return;
+
+        WelcomePanel.Visibility = Visibility.Collapsed;
+        ConversationScroll.Visibility = Visibility.Visible;
+
+        var bubble = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(48, 48, 48)),
+            CornerRadius = new CornerRadius(20),
+            Padding = new Thickness(18, 12, 18, 12),
+            Margin = new Thickness(0, 0, 0, 18),
+            MaxWidth = 560,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Child = new TextBlock
+            {
+                Text = prompt,
+                Foreground = Brushes.White,
+                FontSize = 14,
+                TextWrapping = TextWrapping.Wrap
+            }
+        };
+        MessageList.Children.Add(bubble);
+        MessageList.Children.Add(new TextBlock
+        {
+            Text = "界面预览：尚未连接 AI 模型服务。",
+            Foreground = new SolidColorBrush(Color.FromRgb(150, 150, 150)),
+            FontSize = 12,
+            Margin = new Thickness(0, 10, 0, 24)
+        });
+        Composer.Clear();
+        ConversationScroll.ScrollToEnd();
     }
 }
