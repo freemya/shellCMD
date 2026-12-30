@@ -13,13 +13,7 @@
         ResizeMode="CanResize"
         StateChanged="Window_StateChanged"
         FontFamily="Segoe UI"
-        Loaded="Window_Loaded">
-
-    <Window.Icon>
-        <BitmapImage UriSource="pack://application:,,,/Assets/SHELL.ico"/>
-    </Window.Icon>
-
-    <Window.Resources>
+        Loaded="Window_Loaded"><Window.Resources>
         <SolidColorBrush x:Key="Panel" Color="#151F31"/>
         <SolidColorBrush x:Key="Panel2" Color="#1B2940"/>
         <SolidColorBrush x:Key="Line" Color="#2B3A52"/>
