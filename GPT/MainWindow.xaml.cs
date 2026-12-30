@@ -25,6 +25,8 @@ public partial class MainWindow : Window
         Path.Combine(AppContext.BaseDirectory, "window-settings.json");
     private readonly DispatcherTimer _windowSettingsTimer =
         new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly DispatcherTimer _webViewResizeTimer =
+        new() { Interval = TimeSpan.FromMilliseconds(250) };
 
     private sealed class WindowSettings
     {
@@ -48,9 +50,28 @@ public partial class MainWindow : Window
         _windowSettingsTimer.Tick += (_, _) =>
         {
             _windowSettingsTimer.Stop();
+            _webViewResizeTimer.Stop();
             SaveWindowSettings();
         };
-        SizeChanged += (_, _) => ScheduleWindowSettingsSave();
+        SizeChanged += (_, _) =>
+        {
+            ScheduleWindowSettingsSave();
+            ScheduleWebViewResizeSync();
+        };
+        _webViewResizeTimer.Tick += (_, _) =>
+        {
+            _webViewResizeTimer.Stop();
+            try
+            {
+                // Re-notify WebView2 after the WPF host has completed its resize.
+                // This helps refresh geometry-dependent WebView UI such as IME popups.
+                GPTBrowser.CoreWebView2Controller?.NotifyParentWindowPositionChanged();
+            }
+            catch
+            {
+                // A resize synchronization hint must never interrupt window interaction.
+            }
+        };
         StateChanged += (_, _) => ScheduleWindowSettingsSave();
         Closing += (_, _) =>
         {
@@ -89,6 +110,12 @@ public partial class MainWindow : Window
         {
             // Ignore invalid or inaccessible settings and use the XAML defaults.
         }
+    }
+
+    private void ScheduleWebViewResizeSync()
+    {
+        _webViewResizeTimer.Stop();
+        _webViewResizeTimer.Start();
     }
 
     private void ScheduleWindowSettingsSave()
