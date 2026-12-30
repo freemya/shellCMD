@@ -1,35 +1,36 @@
-# GPT — Single-window ChatGPT WebView
+# Simple Browser
 
-The desktop app is a minimal native WPF shell that displays the official ChatGPT website at https://chatgpt.com/.
+A minimal single-window Windows desktop browser written in C# and WPF, using Microsoft Edge WebView2 as the rendering and browser engine.
 
-## Window and browser architecture
-- Exactly one application window: the existing rounded WPF main window.
-- The ChatGPT website is hosted inside that window by Microsoft's WebView2 (Edge/Chromium runtime).
-- WebView2 SDK package: Microsoft.Web.WebView2 1.0.4443.33.
-- No standalone browser window, hidden window, second app window, address bar, tabs, or custom chat/API layer.
-- New-window requests are redirected into the existing WebView2 surface.
-- The app does not automate login, scrape cookies, extract browser credentials, or bypass account checks.
+## Features
+- One native rounded WPF window; no separate browser windows are created.
+- WebView2 browser surface with address and search bar.
+- Back, forward, reload/stop, and home navigation.
+- Enter a URL or type search terms (Bing search).
+- Browser history and website data persist in the local profile.
+- Normal website sign-in and cookies persist between launches.
+- Native WebView2 context menus and website downloads.
+- New-window requests are routed into the current browser surface.
+- Keyboard shortcuts: Ctrl+L, Enter, F5/Ctrl+R, Alt+Left, Alt+Right, Esc.
 
-## Login and profile persistence
-- Sign in to ChatGPT normally inside the embedded page the first time.
-- WebView2 stores its own cookies and website data in:
-  %LocalAppData%\GPT\ChatGPTWebProfile
-- The profile persists between launches, so a valid login should remain signed in unless the website expires the session or the user signs out.
-- This profile is separate from the user's Microsoft Edge profile; existing Edge cookies are not copied or imported.
-- The app uses the normal ChatGPT website and the permissions/limits of the account signed in there. It does not provide API access or change the account's plan.
+## Homepage
+The initial homepage is ChatGPT at https://chatgpt.com/. The address bar can navigate to other HTTP/HTTPS websites. Search terms use Bing.
 
-## Runtime requirements
-- .NET 10 Desktop Runtime.
-- Microsoft Edge WebView2 Runtime. It is commonly installed with Microsoft Edge, but may need a separate Evergreen Runtime installation on some PCs.
-- Internet access to load ChatGPT and its sign-in providers.
+## Browser profile
+WebView2 stores cookies, history, cache, and site data in:
+%LocalAppData%\SimpleBrowser\WebView2Profile
 
-## Window shape
-- The app uses a native Windows window region to clip the full client surface to rounded corners.
-- This replaces WPF AllowsTransparency because WebView2's native child/composition surface is not reliably rendered inside a layered transparent WPF window.
-- Resize hit-testing remains implemented with WM_NCHITTEST.
-- The native region is pixel-based; its corner edge may look less antialiased than the previous all-WPF transparent mockup. This needs real Windows visual testing at multiple DPI scales.
+This is a dedicated profile. It does not import or read cookies from Edge, Chrome, or another browser.
+
+## Technology
+- .NET 10 WPF
+- Microsoft.Web.WebView2 1.0.4443.33
+- Microsoft Edge WebView2 Runtime (Evergreen)
+
+## Limitations
+This is a simple single-view browser, not a full Chromium fork. It does not include tabs, extension management, sync, password-manager UI, private browsing, or a custom download manager. Websites and sign-in flows are handled by the embedded WebView2 engine and may impose their own restrictions on embedded browsers.
 
 ## Build and validation
-- Framework-dependent win-x64 publish; no .NET runtime is bundled.
-- GitHub Actions validates restore, compilation, and publish output.
-- CI cannot verify ChatGPT login, account availability, live website behavior, or visual edge quality on a real Windows desktop.
+- Framework-dependent win-x64 publish; .NET runtime is not bundled.
+- CI validates NuGet restore, compilation, and publishing.
+- CI does not verify interactive navigation, sign-in, or rounded-corner rendering on a real Windows desktop.
