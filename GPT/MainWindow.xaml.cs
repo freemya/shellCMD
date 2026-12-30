@@ -9,18 +9,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        SourceInitialized += Window_SourceInitialized;
-        SizeChanged += Window_SizeChanged;
-        StateChanged += (_, _) =>
-        {
-            UpdateWindowFrameAppearance();
-            UpdateMaximizeButton();
-        };
-        Loaded += (_, _) =>
-        {
-            UpdateWindowFrameAppearance();
-            UpdateMaximizeButton();
-        };
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
