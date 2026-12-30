@@ -1,9 +1,11 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
@@ -19,6 +21,18 @@ public partial class MainWindow : Window
     private const double MaxZoomFactor = 1.50;
     private const double ZoomStep = 0.10;
     private double _zoomFactor = DefaultZoomFactor;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect rect);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool redraw);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int ellipseWidth, int ellipseHeight);
     private static readonly string WindowSettingsPath =
         Path.Combine(AppContext.BaseDirectory, "window-settings.json");
     private readonly DispatcherTimer _windowSettingsTimer =
@@ -44,6 +58,7 @@ public partial class MainWindow : Window
             SaveWindowSettings();
         };
         SizeChanged += Window_SizeChanged;
+        SizeChanged += (_, _) => Dispatcher.BeginInvoke(UpdateNativeWindowRegion, DispatcherPriority.Loaded);
         SizeChanged += (_, _) => ScheduleWindowSettingsSave();
         StateChanged += (_, _) => ScheduleWindowSettingsSave();
         Closing += (_, _) =>
@@ -213,6 +228,39 @@ public partial class MainWindow : Window
     private void Window_StateChanged(object? sender, EventArgs e) =>
         UpdateMaximizeButton();
 
+    private void Window_SourceInitialized(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(UpdateNativeWindowRegion, DispatcherPriority.Loaded);
+    }
+
+    private void UpdateNativeWindowRegion()
+    {
+        if (!IsLoaded || WindowState == WindowState.Minimized) return;
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        if (WindowState == WindowState.Maximized)
+        {
+            SetWindowRgn(hwnd, IntPtr.Zero, true);
+            return;
+        }
+
+        if (!GetWindowRect(hwnd, out NativeRect rect)) return;
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        int width = rect.Right - rect.Left;
+        int height = rect.Bottom - rect.Top;
+        int diameter = Math.Max(1, (int)Math.Round(28 * scale));
+        IntPtr region = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
+        if (region == IntPtr.Zero) return;
+
+        // SetWindowRgn owns the region after a successful call.
+        if (SetWindowRgn(hwnd, region, true) == 0)
+            DeleteObject(region);
+    }
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern bool DeleteObject(IntPtr hObject);
+
     private void UpdateMaximizeButton()
     {
         if (MaximizeButton == null)
@@ -221,5 +269,6 @@ public partial class MainWindow : Window
         MaximizeButton.Content = maximized ? "❐" : "□";
         MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
         UpdateWindowFrameAppearance();
+        Dispatcher.BeginInvoke(UpdateNativeWindowRegion, DispatcherPriority.Loaded);
     }
 }
