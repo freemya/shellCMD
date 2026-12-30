@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Runtime.InteropServices;
 
 namespace GPT;
 
@@ -9,6 +10,21 @@ public partial class MainWindow
 {
     private HwndSource? _windowSource;
     private const int WmNcHitTest = 0x0084;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowRgn(IntPtr hwnd, IntPtr region, bool redraw);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int ellipseWidth, int ellipseHeight);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern bool DeleteObject(IntPtr obj);
     private const int HtLeft = 10, HtRight = 11, HtTop = 12;
     private const int HtTopLeft = 13, HtTopRight = 14, HtBottom = 15;
     private const int HtBottomLeft = 16, HtBottomRight = 17;
@@ -29,9 +45,34 @@ public partial class MainWindow
             return;
 
         double radius = WindowState == WindowState.Maximized ? 0 : 14;
+        ApplyNativeWindowCorners(radius);
         WindowFrame.CornerRadius = new CornerRadius(radius);
         WindowFrame.Clip = new RectangleGeometry(
             new Rect(0, 0, WindowFrame.ActualWidth, WindowFrame.ActualHeight), radius, radius);
+    }
+
+    private void ApplyNativeWindowCorners(double radius)
+    {
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        if (radius <= 0)
+        {
+            SetWindowRgn(hwnd, IntPtr.Zero, true);
+            return;
+        }
+
+        if (!GetWindowRect(hwnd, out NativeRect rect)) return;
+        int width = rect.Right - rect.Left;
+        int height = rect.Bottom - rect.Top;
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        int diameter = Math.Max(1, (int)Math.Round(radius * 2 * scale));
+        IntPtr region = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
+        if (region == IntPtr.Zero) return;
+
+        // SetWindowRgn takes ownership of the region on success.
+        if (SetWindowRgn(hwnd, region, true) == 0)
+            DeleteObject(region);
     }
 
     private IntPtr WindowFrameHook(IntPtr hwnd, int message, IntPtr wParam,
