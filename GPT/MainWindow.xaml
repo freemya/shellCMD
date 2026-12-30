@@ -12,8 +12,16 @@
         WindowStyle="None"
         ResizeMode="CanResize"
         StateChanged="Window_StateChanged"
-        SourceInitialized="Window_SourceInitialized"
         FontFamily="Segoe UI">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            CornerRadius="14"
+                            GlassFrameThickness="0"
+                            NonClientFrameEdges="None"
+                            ResizeBorderThickness="6"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
 
     <Window.Resources>
         <Style TargetType="{x:Type Button}">
