@@ -18,6 +18,7 @@ public partial class MainWindow
     private const int HtBottomLeft = 16;
     private const int HtBottomRight = 17;
     private const double ResizeGripSize = 8.0;
+    private const double WindowCornerRadius = 18.0;
 
     private HwndSource? _windowSource;
 
@@ -30,6 +31,16 @@ public partial class MainWindow
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool ScreenToClient(IntPtr hwnd, ref NativePoint point);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateRoundRectRgn(
+        int left, int top, int right, int bottom, int ellipseWidth, int ellipseHeight);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern bool DeleteObject(IntPtr hObject);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowRgn(IntPtr hwnd, IntPtr region, bool redraw);
 
     private void Window_SourceInitialized(object? sender, EventArgs e)
     {
@@ -101,19 +112,32 @@ public partial class MainWindow
             return;
 
         bool maximized = WindowState == WindowState.Maximized;
-        double radius = maximized ? 0 : 18;
-        WindowFrame.CornerRadius = new CornerRadius(radius);
+        WindowFrame.CornerRadius = new CornerRadius(maximized ? 0 : WindowCornerRadius);
         WindowFrame.BorderThickness = maximized ? new Thickness(0) : new Thickness(1);
 
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
         if (maximized)
-            WindowFrame.Clip = null;
-        else
         {
-            var clip = new RectangleGeometry(
-                new Rect(0, 0, WindowFrame.ActualWidth, WindowFrame.ActualHeight),
-                radius, radius);
-            clip.Freeze();
-            WindowFrame.Clip = clip;
+            SetWindowRgn(hwnd, IntPtr.Zero, true);
+            return;
         }
+
+        var source = PresentationSource.FromVisual(this);
+        Matrix toDevice = source?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
+        int pixelWidth = Math.Max(1, (int)Math.Ceiling(ActualWidth * toDevice.M11));
+        int pixelHeight = Math.Max(1, (int)Math.Ceiling(ActualHeight * toDevice.M22));
+        int radius = Math.Max(1, (int)Math.Ceiling(WindowCornerRadius * toDevice.M11));
+        int diameter = radius * 2;
+
+        IntPtr region = CreateRoundRectRgn(
+            0, 0, pixelWidth + 1, pixelHeight + 1, diameter, diameter);
+
+        if (region == IntPtr.Zero) return;
+
+        // Windows takes ownership of the region after a successful SetWindowRgn call.
+        if (SetWindowRgn(hwnd, region, true) == 0)
+            DeleteObject(region);
     }
 }

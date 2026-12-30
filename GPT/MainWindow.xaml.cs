@@ -1,32 +1,119 @@
 using System;
-using System.Collections.Generic;
-using System.Net.Http;
+using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
+using Microsoft.Web.WebView2.Core;
 
 namespace GPT;
 
 public partial class MainWindow : Window
 {
-    private const string ComposerHint = "向 ChatGPT 发送消息";
-    private static readonly HttpClient SharedHttpClient = new()
-    {
-        Timeout = TimeSpan.FromSeconds(90)
-    };
-
-    private readonly GroqChatClient _chatClient = new(SharedHttpClient);
-    private readonly List<ChatMessage> _conversation = new();
-    private bool _isSending;
+    private const string ChatGptUrl = "https://chatgpt.com/";
+    private readonly string _browserDataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "GPT",
+        "ChatGPTWebProfile");
+    private bool _browserInitialized;
 
     public MainWindow()
     {
         InitializeComponent();
         SourceInitialized += Window_SourceInitialized;
         SizeChanged += Window_SizeChanged;
-        StateChanged += (_, _) => UpdateWindowFrameAppearance();
-        Loaded += (_, _) => UpdateWindowFrameAppearance();
+        StateChanged += (_, _) =>
+        {
+            UpdateWindowFrameAppearance();
+            UpdateMaximizeButton();
+        };
+        Loaded += async (_, _) =>
+        {
+            UpdateWindowFrameAppearance();
+            UpdateMaximizeButton();
+            await InitializeBrowserAsync();
+        };
+    }
+
+    private async System.Threading.Tasks.Task InitializeBrowserAsync()
+    {
+        if (_browserInitialized) return;
+
+        BrowserStatusPanel.Visibility = Visibility.Visible;
+        BrowserStatusText.Text = "正在启动内嵌浏览器…";
+
+        try
+        {
+            Directory.CreateDirectory(_browserDataFolder);
+            CoreWebView2Environment environment =
+                await CoreWebView2Environment.CreateAsync(
+                    browserExecutableFolder: null,
+                    userDataFolder: _browserDataFolder);
+
+            await ChatBrowser.EnsureCoreWebView2Async(environment);
+            ChatBrowser.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            ChatBrowser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
+            ChatBrowser.CoreWebView2.Settings.AreDevToolsEnabled = true;
+            ChatBrowser.CoreWebView2.Settings.IsZoomControlEnabled = true;
+
+            // Keep target=_blank and window.open navigation inside this one view.
+            ChatBrowser.CoreWebView2.NewWindowRequested += (_, args) =>
+            {
+                args.Handled = true;
+                if (!string.IsNullOrWhiteSpace(args.Uri))
+                    ChatBrowser.CoreWebView2.Navigate(args.Uri);
+            };
+
+            ChatBrowser.CoreWebView2.ProcessFailed += (_, args) =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    ChatBrowser.Visibility = Visibility.Collapsed;
+                    BrowserStatusPanel.Visibility = Visibility.Visible;
+                    BrowserStatusText.Text =
+                        $"网页内核进程异常（{args.ProcessFailedKind}）。点击重新加载恢复页面。";
+                });
+            };
+
+            ChatBrowser.NavigationCompleted += (_, args) =>
+            {
+                if (args.IsSuccess)
+                {
+                    BrowserStatusPanel.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    ChatBrowser.Visibility = Visibility.Collapsed;
+                    BrowserStatusPanel.Visibility = Visibility.Visible;
+                    BrowserStatusText.Text =
+                        $"页面加载失败：{args.WebErrorStatus}。请检查网络后重新加载。";
+                }
+            };
+
+            _browserInitialized = true;
+            ChatBrowser.Visibility = Visibility.Visible;
+            BrowserStatusPanel.Visibility = Visibility.Collapsed;
+            ChatBrowser.CoreWebView2.Navigate(ChatGptUrl);
+        }
+        catch (Exception ex)
+        {
+            ChatBrowser.Visibility = Visibility.Collapsed;
+            BrowserStatusPanel.Visibility = Visibility.Visible;
+            BrowserStatusText.Text =
+                "无法启动 Microsoft Edge WebView2。请确认已安装 Microsoft Edge WebView2 Runtime，" +
+                "并检查网络连接。详细信息：" + ex.Message;
+        }
+    }
+
+    private async void Reload_Click(object sender, RoutedEventArgs e)
+    {
+        if (_browserInitialized)
+        {
+            BrowserStatusPanel.Visibility = Visibility.Collapsed;
+            ChatBrowser.Visibility = Visibility.Visible;
+            ChatBrowser.Reload();
+            return;
+        }
+
+        await InitializeBrowserAsync();
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -34,8 +121,7 @@ public partial class MainWindow : Window
         if (e.ChangedButton != MouseButton.Left) return;
         if (e.ClickCount == 2)
         {
-            WindowState = WindowState == WindowState.Maximized
-                ? WindowState.Normal : WindowState.Maximized;
+            ToggleMaximize();
             return;
         }
 
@@ -43,185 +129,25 @@ public partial class MainWindow : Window
         catch (InvalidOperationException) { }
     }
 
-    private void NewChat_Click(object sender, RoutedEventArgs e)
+    private void Minimize_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void ToggleMaximize()
     {
-        _conversation.Clear();
-        MessageList.Children.Clear();
-        ApiSetupPanel.Visibility = Visibility.Collapsed;
-        ConversationScroll.Visibility = Visibility.Collapsed;
-        WelcomePanel.Visibility = Visibility.Visible;
-        Composer.Clear();
-        Composer.Focus();
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+        UpdateMaximizeButton();
     }
 
-    private void ApiSettings_Click(object sender, RoutedEventArgs e)
+    private void UpdateMaximizeButton()
     {
-        WelcomePanel.Visibility = Visibility.Collapsed;
-        ConversationScroll.Visibility = Visibility.Collapsed;
-        ApiSetupPanel.Visibility = Visibility.Visible;
-        ApiSetupStatus.Text = ApiKeyVault.HasKey
-            ? "已保存 API Key。密钥由 Windows DPAPI 加密，仅当前 Windows 用户可解密。"
-            : "尚未配置 API Key。创建免费 Groq Key 后粘贴到上方。";
-        ApiKeyBox.Clear();
-        ApiKeyBox.Focus();
-    }
-
-    private void BackToChat_Click(object sender, RoutedEventArgs e)
-    {
-        ApiSetupPanel.Visibility = Visibility.Collapsed;
-        if (_conversation.Count == 0)
-        {
-            WelcomePanel.Visibility = Visibility.Visible;
-            ConversationScroll.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            WelcomePanel.Visibility = Visibility.Collapsed;
-            ConversationScroll.Visibility = Visibility.Visible;
-            ConversationScroll.ScrollToEnd();
-        }
-    }
-
-    private void SaveApiKey_Click(object sender, RoutedEventArgs e)
-    {
-        string key = ApiKeyBox.Password.Trim();
-        if (string.IsNullOrWhiteSpace(key))
-        {
-            ApiSetupStatus.Text = "请先粘贴 Groq API Key。";
-            return;
-        }
-
-        try
-        {
-            ApiKeyVault.Save(key);
-            ApiKeyBox.Clear();
-            ApiSetupStatus.Text = "保存成功。密钥已使用 Windows DPAPI 加密；现在可以返回聊天并发送消息。";
-        }
-        catch (Exception ex)
-        {
-            ApiSetupStatus.Text = $"保存失败：{ex.Message}";
-        }
-    }
-
-    private void Composer_GotFocus(object sender, RoutedEventArgs e)
-    {
-        if (Composer.Text == ComposerHint) Composer.Clear();
-    }
-
-    private void Composer_LostFocus(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(Composer.Text)) Composer.Text = ComposerHint;
-    }
-
-    private void Composer_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
-        {
-            Send_Click(sender, new RoutedEventArgs());
-            e.Handled = true;
-        }
-    }
-
-    private async void Send_Click(object sender, RoutedEventArgs e)
-    {
-        if (_isSending) return;
-
-        string prompt = Composer.Text.Trim();
-        if (string.IsNullOrWhiteSpace(prompt) || prompt == ComposerHint) return;
-
-        string? apiKey;
-        try
-        {
-            apiKey = ApiKeyVault.Load();
-        }
-        catch (Exception ex)
-        {
-            ShowApiSetup($"读取本地密钥失败：{ex.Message}");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(apiKey))
-        {
-            ShowApiSetup("请先创建并保存免费的 Groq API Key，才能开始联网对话。");
-            return;
-        }
-
-        WelcomePanel.Visibility = Visibility.Collapsed;
-        ApiSetupPanel.Visibility = Visibility.Collapsed;
-        ConversationScroll.Visibility = Visibility.Visible;
-
-        _conversation.Add(new ChatMessage("user", prompt));
-        AddMessageBubble(prompt, isUser: true);
-        Border responseBubble = AddMessageBubble("正在连接免费模型…", isUser: false);
-
-        Composer.Clear();
-        _isSending = true;
-        SendButton.IsEnabled = false;
-        Composer.IsEnabled = false;
-
-        try
-        {
-            string answer = await _chatClient.SendAsync(apiKey, _conversation);
-            _conversation.Add(new ChatMessage("assistant", answer));
-            SetBubbleText(responseBubble, answer, isError: false);
-        }
-        catch (Exception ex)
-        {
-            SetBubbleText(responseBubble, ex.Message, isError: true);
-        }
-        finally
-        {
-            _isSending = false;
-            SendButton.IsEnabled = true;
-            Composer.IsEnabled = true;
-            Composer.Focus();
-            ConversationScroll.ScrollToEnd();
-        }
-    }
-
-    private void ShowApiSetup(string message)
-    {
-        WelcomePanel.Visibility = Visibility.Collapsed;
-        ConversationScroll.Visibility = Visibility.Collapsed;
-        ApiSetupPanel.Visibility = Visibility.Visible;
-        ApiSetupStatus.Text = message;
-    }
-
-    private Border AddMessageBubble(string text, bool isUser)
-    {
-        var textBlock = new TextBlock
-        {
-            Text = text,
-            Foreground = isUser ? Brushes.White : new SolidColorBrush(Color.FromRgb(232, 232, 232)),
-            FontSize = 14,
-            TextWrapping = TextWrapping.Wrap,
-            LineHeight = 22
-        };
-
-        var bubble = new Border
-        {
-            Background = new SolidColorBrush(isUser
-                ? Color.FromRgb(52, 52, 52)
-                : Color.FromRgb(42, 42, 42)),
-            CornerRadius = new CornerRadius(20),
-            Padding = new Thickness(18, 12, 18, 12),
-            Margin = new Thickness(0, 0, 0, 14),
-            MaxWidth = 700,
-            HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-            Child = textBlock
-        };
-
-        MessageList.Children.Add(bubble);
-        ConversationScroll.ScrollToEnd();
-        return bubble;
-    }
-
-    private static void SetBubbleText(Border bubble, string text, bool isError)
-    {
-        if (bubble.Child is not TextBlock textBlock) return;
-        textBlock.Text = text;
-        textBlock.Foreground = isError
-            ? new SolidColorBrush(Color.FromRgb(242, 165, 115))
-            : new SolidColorBrush(Color.FromRgb(232, 232, 232));
+        if (MaximizeButton == null) return;
+        MaximizeButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+        MaximizeButton.ToolTip = WindowState == WindowState.Maximized ? "还原" : "最大化";
     }
 }

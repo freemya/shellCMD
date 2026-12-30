@@ -1,33 +1,34 @@
-# GPT — Native Rounded Chat UI with Free Online AI
+# GPT — Single-window ChatGPT WebView
 
-A native WPF recreation of a modern ChatGPT-style conversation page, connected to the Groq API's free tier.
+The desktop app is a minimal native WPF shell that displays the official ChatGPT website at https://chatgpt.com/.
 
-## Deliberate implementation choices
-- The interface is rendered directly with WPF XAML and C#.
-- No WebView2, browser control, HTML, JavaScript, embedded browser, hidden web window, or secondary application window.
-- The existing single native WPF window, rounded silhouette, sidebar, conversation area, and pill-shaped composer are retained.
-- Chat requests are sent directly from the WPF application to the Groq HTTPS Chat Completions endpoint.
-- The initial model is `openai/gpt-oss-20b`. Model availability and free quotas are controlled by Groq and may change.
-- Conversation context is kept in memory for the current chat session only; it is not uploaded to this repository or persisted as local chat history.
+## Window and browser architecture
+- Exactly one application window: the existing rounded WPF main window.
+- The ChatGPT website is hosted inside that window by Microsoft's WebView2 (Edge/Chromium runtime).
+- No standalone browser window, hidden window, second app window, address bar, tabs, or custom chat/API layer.
+- New-window requests are redirected into the existing WebView2 surface.
+- The app does not automate login, scrape cookies, extract browser credentials, or bypass account checks.
 
-## Free API setup
-1. Create a Groq account and a free API key at https://console.groq.com/keys.
-2. In the app, click the account card at the bottom of the sidebar.
-3. Paste the key into the inline API setup panel and save it.
-4. Return to chat and send a message.
+## Login and profile persistence
+- Sign in to ChatGPT normally inside the embedded page the first time.
+- WebView2 stores its own cookies and website data in:
+  %LocalAppData%\GPT\ChatGPTWebProfile
+- The profile persists between launches, so a valid login should remain signed in unless the website expires the session or the user signs out.
+- This profile is separate from the user's Microsoft Edge profile; existing Edge cookies are not copied or imported.
+- The app uses the normal ChatGPT website and the permissions/limits of the account signed in there. It does not provide API access or change the account's plan.
 
-The key is encrypted with Windows DPAPI and stored under the current user's LocalAppData folder. It is not embedded in source code, committed to Git, or written to application logs. Do not share the key with anyone.
+## Runtime requirements
+- .NET 10 Desktop Runtime.
+- Microsoft Edge WebView2 Runtime. It is commonly installed with Microsoft Edge, but may need a separate Evergreen Runtime installation on some PCs.
+- Internet access to load ChatGPT and its sign-in providers.
 
-Groq's free tier has rate and daily usage limits. The app does not automatically upgrade the account, add a payment method, or fall back to a paid endpoint. A quota/rate-limit response is shown in the chat.
+## Window shape
+- The app uses a native Windows window region to clip the full client surface to rounded corners.
+- This replaces WPF AllowsTransparency because WebView2's native child/composition surface is not reliably rendered inside a layered transparent WPF window.
+- Resize hit-testing remains implemented with WM_NCHITTEST.
+- The native region is pixel-based; its corner edge may look less antialiased than the previous all-WPF transparent mockup. This needs real Windows visual testing at multiple DPI scales.
 
-## Network and privacy behavior
-- Online inference requires an internet connection and sends the conversation messages to Groq's API.
-- This is a Groq-hosted open model, not OpenAI ChatGPT and not the user's ChatGPT Free account.
-- This first online version performs model inference only; it does not include a web-search/browsing tool.
-- Do not send passwords, financial details, confidential files, or other sensitive information through a free-tier provider unless you have reviewed its current data terms.
-
-## Build
-Framework-dependent win-x64 publish. .NET 10 Desktop Runtime is required on the target PC.
-
-## Validation
-GitHub Actions build validates compilation and publish output only. Live API use requires the user to configure a valid Groq key. Rounded-edge appearance and DPI behavior still require testing on Windows at 100%, 125%, 150%, and 200% scaling.
+## Build and validation
+- Framework-dependent win-x64 publish; no .NET runtime is bundled.
+- GitHub Actions validates restore, compilation, and publish output.
+- CI cannot verify ChatGPT login, account availability, live website behavior, or visual edge quality on a real Windows desktop.
