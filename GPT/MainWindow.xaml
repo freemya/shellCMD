@@ -104,7 +104,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button Content="—" Width="48" Background="Transparent" Foreground="#AEB4BD" BorderThickness="0" Click="Minimize_Click"/>
-                        <Button Content="□" Width="48" Background="Transparent" Foreground="#AEB4BD" BorderThickness="0" Click="Maximize_Click"/>
+                        <Button x:Name="MaximizeButton" Content="□" Width="48" Background="Transparent" Foreground="#AEB4BD" BorderThickness="0" Click="Maximize_Click"/>
                         <Button Content="×" Width="48" Background="Transparent" Foreground="#AEB4BD" BorderThickness="0" Click="Close_Click"/>
                     </StackPanel>
                 </Grid>
