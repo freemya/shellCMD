@@ -5,6 +5,7 @@ The desktop app is a minimal native WPF shell that displays the official ChatGPT
 ## Window and browser architecture
 - Exactly one application window: the existing rounded WPF main window.
 - The ChatGPT website is hosted inside that window by Microsoft's WebView2 (Edge/Chromium runtime).
+- WebView2 SDK package: Microsoft.Web.WebView2 1.0.4443.33.
 - No standalone browser window, hidden window, second app window, address bar, tabs, or custom chat/API layer.
 - New-window requests are redirected into the existing WebView2 surface.
 - The app does not automate login, scrape cookies, extract browser credentials, or bypass account checks.
