@@ -1,0 +1,18 @@
+﻿
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PowerShellEnhancedManager</AssemblyName>
+    <ApplicationIcon>Assets\SHELL.ico</ApplicationIcon>
+    <RootNamespace>PowerShellEnhancedManager</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\SHELL.ico" />
+  </ItemGroup>
+</Project>
