@@ -1,12 +1,11 @@
-name: Build GPT Desktop UI
+name: Build GPT Native Rounded Chat UI
 
 on:
   push:
-    branches: [GPT]
+    branches: [GPT, ui/chatgpt-rounded-native]
     paths:
       - 'GPT/**'
       - '.github/workflows/build-gpt.yml'
-      - 'README.md'
   workflow_dispatch:
 
 permissions:
@@ -17,25 +16,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
       - name: Restore
         run: dotnet restore GPT/GPT.csproj
-
       - name: Build
         run: dotnet build GPT/GPT.csproj -c Release --no-restore
-
       - name: Publish framework-dependent Windows app
         run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o artifacts/GPT
-
       - name: Upload publish folder
         uses: actions/upload-artifact@v4
         with:
-          name: GPT-Desktop-win-x64
+          name: GPT-Native-Rounded-Chat-win-x64
           path: artifacts/GPT/
           if-no-files-found: error
           retention-days: 30
