@@ -51,19 +51,7 @@ public partial class MainWindow : Window
             SaveWindowSettings();
         };
         SizeChanged += (_, _) => ScheduleWindowSettingsSave();
-        LocationChanged += (_, _) =>
-        {
-            try
-            {
-                // This API is for parent-window movement, not child resize.
-                _gptBrowser.CoreWebView2Controller?.NotifyParentWindowPositionChanged();
-            }
-            catch
-            {
-                // Window movement must remain responsive if WebView2 is not initialized.
-            }
-        };
-        StateChanged += (_, _) => ScheduleWindowSettingsSave();
+StateChanged += (_, _) => ScheduleWindowSettingsSave();
         Closing += (_, _) =>
         {
             _windowSettingsTimer.Stop();
