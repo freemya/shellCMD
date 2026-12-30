@@ -49,6 +49,7 @@ public partial class MainWindow : Window
         ChatMessages.Children.Clear();
         ChatMessages.Children.Add(WelcomePanel);
         PromptInput.Clear();
+        PromptInput.Focus();
     }
 
     private void Send_Click(object sender, RoutedEventArgs e) => SendPrompt();
@@ -71,7 +72,7 @@ public partial class MainWindow : Window
             parent.Children.Remove(WelcomePanel);
 
         AddMessage(message, true);
-        AddMessage("这是窗口交互原型。当前尚未连接模型服务，因此不会生成真实 AI 回复。", false);
+        AddMessage("这是 GPT 桌面界面的交互预览。当前版本尚未连接模型服务，因此不会生成真实 AI 回复。", false);
         PromptInput.Clear();
         ConversationScroll.ScrollToEnd();
         PromptInput.Focus();
@@ -81,21 +82,42 @@ public partial class MainWindow : Window
     {
         var bubble = new Border
         {
-            Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(isUser ? "#2B3037" : "#17191D")),
-            CornerRadius = new CornerRadius(isUser ? 18 : 0),
-            Padding = new Thickness(isUser ? 16 : 4, 13, 16, 13),
-            Margin = new Thickness(isUser ? 90 : 0, 8, isUser ? 0 : 90, 8),
+            Background = new SolidColorBrush(ColorFromHex(isUser ? "#30353D" : "#22272E")),
+            BorderBrush = new SolidColorBrush(ColorFromHex(isUser ? "#30353D" : "#343B44")),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(isUser ? 22 : 19),
+            Padding = new Thickness(19, 15, 19, 15),
+            Margin = new Thickness(isUser ? 100 : 0, 10, isUser ? 0 : 100, 10),
             HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Stretch,
-            MaxWidth = 680
+            MaxWidth = 720
         };
-        bubble.Child = new TextBlock
+
+        var content = new StackPanel();
+        if (!isUser)
+        {
+            content.Children.Add(new TextBlock
+            {
+                Text = "✳  GPT",
+                Foreground = new SolidColorBrush(ColorFromHex("#10A37F")),
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 0, 9)
+            });
+        }
+
+        content.Children.Add(new TextBlock
         {
             Text = message,
-            Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#ECEDEF")),
+            Foreground = new SolidColorBrush(ColorFromHex("#ECEDEF")),
             FontSize = 14,
             TextWrapping = TextWrapping.Wrap,
             LineHeight = 23
-        };
+        });
+
+        bubble.Child = content;
         ChatMessages.Children.Add(bubble);
     }
+
+    private static Color ColorFromHex(string value) =>
+        (Color)ColorConverter.ConvertFromString(value);
 }
