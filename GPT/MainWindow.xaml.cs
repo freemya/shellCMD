@@ -155,8 +155,8 @@ public partial class MainWindow : Window
             await _gptBrowser.EnsureCoreWebView2Async(environment);
 
             _gptBrowser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
-            GPTBrowser.CoreWebView2.Settings.IsStatusBarEnabled = false;
-            GPTBrowser.CoreWebView2.Settings.IsZoomControlEnabled = true;
+            _gptBrowser.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            _gptBrowser.CoreWebView2.Settings.IsZoomControlEnabled = true;
             _gptBrowser.ZoomFactor = _zoomFactor;
             _gptBrowser.Source = new Uri("https://chatgpt.com/");
         }
@@ -180,7 +180,7 @@ public partial class MainWindow : Window
     {
         _zoomFactor = Math.Clamp(Math.Round(value, 2), MinZoomFactor, MaxZoomFactor);
         if (_gptBrowser?.CoreWebView2 != null)
-            GPTBrowser.ZoomFactor = _zoomFactor;
+            _gptBrowser.ZoomFactor = _zoomFactor;
         ScheduleWindowSettingsSave();
     }
 
