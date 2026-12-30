@@ -14,7 +14,7 @@ public partial class MainWindow
         HtTopRight = 14, HtBottom = 15, HtBottomLeft = 16, HtBottomRight = 17;
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwaUseImmersiveDarkMode = 20;
-    private const int DwmWindowCornerDoNotRound = 1;
+    private const int DwmWindowCornerRound = 2;
     private HwndSource? _windowSource;
 
     [DllImport("dwmapi.dll")]
@@ -31,7 +31,7 @@ public partial class MainWindow
     private void ApplyDwmAppearance()
     {
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
-        int preference = DwmWindowCornerDoNotRound;
+        int preference = DwmWindowCornerRound;
         int dark = 1;
         try
         {
@@ -47,9 +47,10 @@ public partial class MainWindow
     private void UpdateWindowFrameAppearance()
     {
         if (WindowFrame == null || ActualWidth <= 0 || ActualHeight <= 0) return;
-        double radius = WindowState == WindowState.Maximized ? 0 : 14;
-        WindowFrame.CornerRadius = new CornerRadius(radius);
-        WindowFrame.Clip = new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight), radius, radius);
+        // Let the Windows compositor antialias the outer corners.
+        // Per-pixel-alpha layered windows cannot receive native DWM rounding.
+        WindowFrame.CornerRadius = new CornerRadius(0);
+        WindowFrame.Clip = null;
         MaximizeButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
     }
 
