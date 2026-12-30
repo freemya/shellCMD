@@ -41,8 +41,8 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="WindowFrame" Background="#171717" BorderBrush="#303030"
-            BorderThickness="1" CornerRadius="18" ClipToBounds="True">
+    <Border Background="#171717" BorderBrush="#303030"
+            BorderThickness="1" ClipToBounds="True">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="38"/>
