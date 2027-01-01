@@ -39,3 +39,4 @@ jobs:
           path: artifacts/GPT/
           if-no-files-found: error
           retention-days: 30
+# Rebuild v1.2 after switching to WebView2CompositionControl for rounded clipping.
