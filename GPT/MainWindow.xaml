@@ -288,7 +288,7 @@
                         </ScrollViewer>
 
                         <!-- 悬浮式输入框 -->
-                        <StackPanel Grid.Row="2" MaxWidth="850" HorizontalAlignment="Center"
+                        <StackPanel Grid.Row="2" MaxWidth="850" HorizontalAlignment="Stretch"
                                     Margin="28,8,28,24">
                             <Border Background="#252A31" BorderBrush="#424953" BorderThickness="1"
                                     CornerRadius="25" Padding="15,12">
