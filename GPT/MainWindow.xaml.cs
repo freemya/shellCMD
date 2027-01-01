@@ -4,14 +4,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Microsoft.Web.WebView2.Core;
 
 namespace GPT;
 
 public partial class MainWindow : Window
 {
     private const string SettingsFileName = "window-settings.json";
-    private const string WebViewDataDirectory = @"D:\GPTLocalAgentData";
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private sealed class WindowSettings
@@ -21,7 +19,6 @@ public partial class MainWindow : Window
         public double Left { get; set; } = 100;
         public double Top { get; set; } = 100;
         public bool IsMaximized { get; set; }
-        public double ZoomFactor { get; set; } = 0.7;
     }
 
     private WindowSettings _settings = new();
@@ -32,7 +29,6 @@ public partial class MainWindow : Window
         InitializeComponent();
         LoadWindowSettings();
         StateChanged += (_, _) => UpdateWindowControlGlyphs();
-        Loaded += MainWindow_Loaded;
         Closing += (_, _) => SaveWindowSettings();
     }
 
@@ -75,7 +71,6 @@ public partial class MainWindow : Window
             _settings.Left = maximized ? bounds.Left : Left;
             _settings.Top = maximized ? bounds.Top : Top;
             _settings.IsMaximized = maximized;
-            if (Browser.CoreWebView2 != null) _settings.ZoomFactor = Browser.ZoomFactor;
 
             string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
             string tempPath = path + ".tmp";
@@ -94,58 +89,6 @@ public partial class MainWindow : Window
     private static double Clamp(double value, double min, double max) =>
         double.IsFinite(value) ? Math.Clamp(value, min, max) : min;
 
-    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            Directory.CreateDirectory(WebViewDataDirectory);
-            var environment = await CoreWebView2Environment.CreateAsync(null, WebViewDataDirectory);
-            await Browser.EnsureCoreWebView2Async(environment);
-            Browser.CoreWebView2.NavigationCompleted += (_, _) =>
-            {
-                if (Browser.Source != null) AddressInput.Text = Browser.Source.ToString();
-            };
-            Browser.ZoomFactor = 0.7; // Start the embedded webpage at 70% zoom.
-            NavigateBrowser("https://chatgpt.com/");
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime，并检查 D:\\GPTLocalAgentData 是否可读写。\\n" + ex.Message,
-                "浏览器初始化失败", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
-
-    private void BrowserBack_Click(object sender, RoutedEventArgs e)
-    {
-        if (Browser.CoreWebView2?.CanGoBack == true) Browser.CoreWebView2.GoBack();
-    }
-    private void BrowserForward_Click(object sender, RoutedEventArgs e)
-    {
-        if (Browser.CoreWebView2?.CanGoForward == true) Browser.CoreWebView2.GoForward();
-    }
-    private void BrowserNavigate_Click(object sender, RoutedEventArgs e) => NavigateFromAddress();
-    private void AddressInput_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter) { e.Handled = true; NavigateFromAddress(); }
-    }
-    private void NavigateFromAddress()
-    {
-        string address = AddressInput.Text.Trim();
-        if (address.Length == 0) return;
-        if (!address.Contains("://", StringComparison.Ordinal))
-            address = address.Contains(' ') ? "https://www.bing.com/search?q=" + Uri.EscapeDataString(address) : "https://" + address;
-        NavigateBrowser(address);
-    }
-    private void NavigateBrowser(string address)
-    {
-        if (Browser.CoreWebView2 == null) return;
-        if (Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
-            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-        {
-            AddressInput.Text = uri.ToString();
-            Browser.CoreWebView2.Navigate(uri.ToString());
-        }
-    }
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left) return;
@@ -158,18 +101,6 @@ public partial class MainWindow : Window
         if (e.ClickCount == 2) ToggleWindowState();
         else { try { DragMove(); } catch (InvalidOperationException) { } }
         e.Handled = true;
-    }
-    private void FontIncrease_Click(object sender, RoutedEventArgs e)
-    {
-        if (Browser.CoreWebView2 != null) Browser.ZoomFactor = Math.Min(3.0, Browser.ZoomFactor + 0.1);
-    }
-    private void FontDecrease_Click(object sender, RoutedEventArgs e)
-    {
-        if (Browser.CoreWebView2 != null) Browser.ZoomFactor = Math.Max(0.5, Browser.ZoomFactor - 0.1);
-    }
-    private void FontReset_Click(object sender, RoutedEventArgs e)
-    {
-        if (Browser.CoreWebView2 != null) Browser.ZoomFactor = 1.0;
     }
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleWindowState();
