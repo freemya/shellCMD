@@ -52,25 +52,25 @@ public partial class MainWindow : Window
         if ((bool)e.NewValue)
         {
             Browser.ZoomLevel = DefaultZoomLevel;
-            Dispatcher.BeginInvoke(() =>
+            Dispatcher.BeginInvoke(new Action(() =>
             {
                 BrowserStatus.Text = "已连接互联网 · Chromium 内核";
                 AddressInput.Text = Browser.Address ?? HomeAddress;
-            });
+            }));
         }
     }
 
     private void Browser_AddressChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
     {
-        Dispatcher.BeginInvoke(() => AddressInput.Text = Browser.Address ?? string.Empty);
+        Dispatcher.BeginInvoke(new Action(() => AddressInput.Text = Browser.Address ?? string.Empty));
     }
 
     private void Browser_LoadingStateChanged(object sender, LoadingStateChangedEventArgs e)
     {
-        Dispatcher.BeginInvoke(() =>
+        Dispatcher.BeginInvoke(new Action(() =>
         {
             BrowserStatus.Text = e.IsLoading ? "正在加载网页…" : "网页已加载";
-        });
+        }));
     }
 
     private void LoadWindowSettings()
