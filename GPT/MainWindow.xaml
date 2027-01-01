@@ -200,7 +200,11 @@
                     </Grid>
                     <Border Grid.Row="1" Background="#111B2E" CornerRadius="18"
                             Margin="10,8,10,10" ClipToBounds="True">
-                        <wv2:WebView2 x:Name="Browser" DefaultBackgroundColor="#FFFFFF"/>
+                        <!-- CompositionControl 使用 WPF 合成渲染，可正确应用父级圆角裁剪 -->
+                        <wv2:WebView2CompositionControl x:Name="Browser"
+                            DefaultBackgroundColor="#0D192B"
+                            UseLayoutRounding="False"
+                            ClipToBounds="True"/>
                     </Border>
                 </Grid>
             </Border>
