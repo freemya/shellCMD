@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Web.WebView2.Core;
 
 namespace GPT;
 
@@ -13,7 +14,68 @@ public partial class MainWindow : Window
         SourceInitialized += Window_SourceInitialized;
         SizeChanged += Window_SizeChanged;
         StateChanged += (_, _) => UpdateWindowFrameAppearance();
+        Loaded += MainWindow_Loaded;
         Loaded += (_, _) => UpdateWindowFrameAppearance();
+    }
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await Browser.EnsureCoreWebView2Async();
+            Browser.CoreWebView2.NavigationCompleted += (_, _) =>
+            {
+                if (Browser.Source != null)
+                    AddressInput.Text = Browser.Source.ToString();
+            };
+            NavigateBrowser("https://www.bing.com");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\n" + ex.Message,
+                "浏览器初始化失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void BrowserBack_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2?.CanGoBack == true) Browser.CoreWebView2.GoBack();
+    }
+
+    private void BrowserForward_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2?.CanGoForward == true) Browser.CoreWebView2.GoForward();
+    }
+
+    private void BrowserNavigate_Click(object sender, RoutedEventArgs e) => NavigateFromAddress();
+
+    private void AddressInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            NavigateFromAddress();
+        }
+    }
+
+    private void NavigateFromAddress()
+    {
+        string address = AddressInput.Text.Trim();
+        if (address.Length == 0) return;
+        if (!address.Contains("://", StringComparison.Ordinal))
+            address = address.Contains(' ') ? "https://www.bing.com/search?q=" + Uri.EscapeDataString(address) : "https://" + address;
+        NavigateBrowser(address);
+    }
+
+    private void NavigateBrowser(string address)
+    {
+        if (Browser.CoreWebView2 == null) return;
+        if (Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            AddressInput.Text = uri.ToString();
+            Browser.CoreWebView2.Navigate(uri.ToString());
+        }
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
