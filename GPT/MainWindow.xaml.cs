@@ -11,7 +11,8 @@ namespace GPT;
 public partial class MainWindow : Window
 {
     private const string SettingsFileName = "window-settings.json";
-    private const string WebViewDataDirectory = @"D:\GPTLocalAgentData";
+    private const string DataDirectory = @"D:\GPTLocalAgentData";
+    private static string SettingsFilePath => Path.Combine(DataDirectory, SettingsFileName);
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private sealed class WindowSettings
@@ -30,6 +31,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Directory.CreateDirectory(DataDirectory);
         LoadWindowSettings();
         SourceInitialized += Window_SourceInitialized;
         SizeChanged += Window_SizeChanged;
@@ -40,7 +42,7 @@ public partial class MainWindow : Window
 
     private void LoadWindowSettings()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+        string path = SettingsFilePath;
         try
         {
             if (File.Exists(path))
@@ -95,8 +97,8 @@ public partial class MainWindow : Window
     {
         try
         {
-            Directory.CreateDirectory(WebViewDataDirectory);
-            var environment = await CoreWebView2Environment.CreateAsync(null, WebViewDataDirectory);
+            Directory.CreateDirectory(DataDirectory);
+            var environment = await CoreWebView2Environment.CreateAsync(null, DataDirectory);
             await Browser.EnsureCoreWebView2Async(environment);
             Browser.CoreWebView2.NavigationCompleted += (_, _) =>
             {
