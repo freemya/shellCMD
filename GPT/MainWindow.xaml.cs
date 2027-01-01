@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -43,16 +44,13 @@ public partial class MainWindow : Window
         try
         {
             if (File.Exists(path))
-            {
                 _settings = JsonSerializer.Deserialize<WindowSettings>(File.ReadAllText(path), JsonOptions) ?? new();
-            }
 
             Width = Clamp(_settings.Width, MinWidth, 5000);
             Height = Clamp(_settings.Height, MinHeight, 5000);
             Left = _settings.Left;
             Top = _settings.Top;
 
-            // Keep the window reachable if the saved coordinates belong to a disconnected monitor.
             var workArea = SystemParameters.WorkArea;
             if (Left + Width < workArea.Left + 80 || Left > workArea.Right - 80) Left = workArea.Left + 40;
             if (Top + 48 > workArea.Bottom || Top < workArea.Top - Height + 80) Top = workArea.Top + 40;
@@ -70,7 +68,6 @@ public partial class MainWindow : Window
     private void SaveWindowSettings()
     {
         if (!_settingsLoaded) return;
-
         try
         {
             bool maximized = WindowState == WindowState.Maximized;
@@ -80,11 +77,10 @@ public partial class MainWindow : Window
             _settings.Left = maximized ? bounds.Left : Left;
             _settings.Top = maximized ? bounds.Top : Top;
             _settings.IsMaximized = maximized;
-            if (Browser.CoreWebView2 != null)
-                _settings.ZoomFactor = Browser.ZoomFactor;
+            if (Browser.CoreWebView2 != null) _settings.ZoomFactor = Browser.ZoomFactor;
 
-            string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(_settings, JsonOptions));
+            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, SettingsFileName),
+                JsonSerializer.Serialize(_settings, JsonOptions));
         }
         catch (Exception ex)
         {
@@ -100,17 +96,12 @@ public partial class MainWindow : Window
         try
         {
             Directory.CreateDirectory(WebViewDataDirectory);
-            var environment = await CoreWebView2Environment.CreateAsync(
-                browserExecutableFolder: null,
-                userDataFolder: WebViewDataDirectory);
+            var environment = await CoreWebView2Environment.CreateAsync(null, WebViewDataDirectory);
             await Browser.EnsureCoreWebView2Async(environment);
-
             Browser.CoreWebView2.NavigationCompleted += (_, _) =>
             {
-                if (Browser.Source != null)
-                    AddressInput.Text = Browser.Source.ToString();
+                if (Browser.Source != null) AddressInput.Text = Browser.Source.ToString();
             };
-
             Browser.ZoomFactor = Clamp(_settings.ZoomFactor, 0.5, 3.0);
             NavigateBrowser("https://chatgpt.com/");
         }
@@ -125,23 +116,15 @@ public partial class MainWindow : Window
     {
         if (Browser.CoreWebView2?.CanGoBack == true) Browser.CoreWebView2.GoBack();
     }
-
     private void BrowserForward_Click(object sender, RoutedEventArgs e)
     {
         if (Browser.CoreWebView2?.CanGoForward == true) Browser.CoreWebView2.GoForward();
     }
-
     private void BrowserNavigate_Click(object sender, RoutedEventArgs e) => NavigateFromAddress();
-
     private void AddressInput_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
-        {
-            e.Handled = true;
-            NavigateFromAddress();
-        }
+        if (e.Key == Key.Enter) { e.Handled = true; NavigateFromAddress(); }
     }
-
     private void NavigateFromAddress()
     {
         string address = AddressInput.Text.Trim();
@@ -150,7 +133,6 @@ public partial class MainWindow : Window
             address = address.Contains(' ') ? "https://www.bing.com/search?q=" + Uri.EscapeDataString(address) : "https://" + address;
         NavigateBrowser(address);
     }
-
     private void NavigateBrowser(string address)
     {
         if (Browser.CoreWebView2 == null) return;
@@ -161,7 +143,6 @@ public partial class MainWindow : Window
             Browser.CoreWebView2.Navigate(uri.ToString());
         }
     }
-
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left) return;
@@ -172,42 +153,29 @@ public partial class MainWindow : Window
             current = VisualTreeHelper.GetParent(current);
         }
         if (e.ClickCount == 2) ToggleWindowState();
-        else
-        {
-            try { DragMove(); }
-            catch (InvalidOperationException) { }
-        }
+        else { try { DragMove(); } catch (InvalidOperationException) { } }
         e.Handled = true;
     }
-
     private void FontIncrease_Click(object sender, RoutedEventArgs e)
     {
-        if (Browser.CoreWebView2 != null)
-            Browser.ZoomFactor = Math.Min(3.0, Browser.ZoomFactor + 0.1);
+        if (Browser.CoreWebView2 != null) Browser.ZoomFactor = Math.Min(3.0, Browser.ZoomFactor + 0.1);
     }
-
     private void FontDecrease_Click(object sender, RoutedEventArgs e)
     {
-        if (Browser.CoreWebView2 != null)
-            Browser.ZoomFactor = Math.Max(0.5, Browser.ZoomFactor - 0.1);
+        if (Browser.CoreWebView2 != null) Browser.ZoomFactor = Math.Max(0.5, Browser.ZoomFactor - 0.1);
     }
-
     private void FontReset_Click(object sender, RoutedEventArgs e)
     {
-        if (Browser.CoreWebView2 != null)
-            Browser.ZoomFactor = 1.0;
+        if (Browser.CoreWebView2 != null) Browser.ZoomFactor = 1.0;
     }
-
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleWindowState();
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
     private void ToggleWindowState()
     {
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         UpdateWindowControlGlyphs();
     }
-
     private void UpdateWindowControlGlyphs()
     {
         if (MaximizeButton != null)
@@ -217,7 +185,6 @@ public partial class MainWindow : Window
             MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
         }
     }
-
     private void NewChat_Click(object sender, RoutedEventArgs e)
     {
         ChatMessages.Children.Clear();
@@ -225,73 +192,45 @@ public partial class MainWindow : Window
         PromptInput.Clear();
         PromptInput.Focus();
     }
-
     private void Send_Click(object sender, RoutedEventArgs e) => SendPrompt();
-
     private void PromptInput_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
-        {
-            e.Handled = true;
-            SendPrompt();
-        }
+        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; SendPrompt(); }
     }
-
     private void SendPrompt()
     {
         string message = PromptInput.Text.Trim();
         if (message.Length == 0) return;
-
-        if (WelcomePanel.Parent is Panel parent)
-            parent.Children.Remove(WelcomePanel);
-
+        if (WelcomePanel.Parent is Panel parent) parent.Children.Remove(WelcomePanel);
         AddMessage(message, true);
         AddMessage("这是 GPT 桌面界面的交互预览。当前版本尚未连接模型服务，因此不会生成真实 AI 回复。", false);
         PromptInput.Clear();
         ConversationScroll.ScrollToEnd();
         PromptInput.Focus();
     }
-
     private void AddMessage(string message, bool isUser)
     {
         var bubble = new Border
         {
             Background = new SolidColorBrush(ColorFromHex(isUser ? "#30353D" : "#22272E")),
             BorderBrush = new SolidColorBrush(ColorFromHex(isUser ? "#30353D" : "#343B44")),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(isUser ? 22 : 19),
-            Padding = new Thickness(19, 15, 19, 15),
-            Margin = new Thickness(isUser ? 100 : 0, 10, isUser ? 0 : 100, 10),
-            HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Stretch,
-            MaxWidth = 720
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(isUser ? 22 : 19),
+            Padding = new Thickness(19, 15, 19, 15), Margin = new Thickness(isUser ? 100 : 0, 10, isUser ? 0 : 100, 10),
+            HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Stretch, MaxWidth = 720
         };
-
         var content = new StackPanel();
-        if (!isUser)
+        if (!isUser) content.Children.Add(new TextBlock
         {
-            content.Children.Add(new TextBlock
-            {
-                Text = "✳  GPT",
-                Foreground = new SolidColorBrush(ColorFromHex("#10A37F")),
-                FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, 0, 0, 9)
-            });
-        }
-
+            Text = "✳  GPT", Foreground = new SolidColorBrush(ColorFromHex("#10A37F")),
+            FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 9)
+        });
         content.Children.Add(new TextBlock
         {
-            Text = message,
-            Foreground = new SolidColorBrush(ColorFromHex("#ECEDEF")),
-            FontSize = 14,
-            TextWrapping = TextWrapping.Wrap,
-            LineHeight = 23
+            Text = message, Foreground = new SolidColorBrush(ColorFromHex("#ECEDEF")),
+            FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 23
         });
-
         bubble.Child = content;
         ChatMessages.Children.Add(bubble);
     }
-
-    private static Color ColorFromHex(string value) =>
-        (Color)ColorConverter.ConvertFromString(value);
+    private static Color ColorFromHex(string value) => (Color)ColorConverter.ConvertFromString(value);
 }
