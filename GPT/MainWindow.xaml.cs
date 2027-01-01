@@ -100,6 +100,24 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void FontIncrease_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2 != null)
+            Browser.ZoomFactor = Math.Min(3.0, Browser.ZoomFactor + 0.1);
+    }
+
+    private void FontDecrease_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2 != null)
+            Browser.ZoomFactor = Math.Max(0.5, Browser.ZoomFactor - 0.1);
+    }
+
+    private void FontReset_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2 != null)
+            Browser.ZoomFactor = 1.0;
+    }
+
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleWindowState();
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
