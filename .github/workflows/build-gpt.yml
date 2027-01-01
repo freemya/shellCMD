@@ -1,4 +1,4 @@
-name: Build GPT Desktop UI (70% WebView Zoom)
+name: Build GPT Desktop UI (CefSharp Chromium)
 
 on:
   push:
