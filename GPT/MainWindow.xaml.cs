@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -8,35 +9,114 @@ namespace GPT;
 
 public partial class MainWindow : Window
 {
+    private const string SettingsFileName = "window-settings.json";
+    private const string WebViewDataDirectory = @"D:\GPTLocalAgentData";
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    private sealed class WindowSettings
+    {
+        public double Width { get; set; } = 1440;
+        public double Height { get; set; } = 920;
+        public double Left { get; set; } = 100;
+        public double Top { get; set; } = 100;
+        public bool IsMaximized { get; set; }
+        public double ZoomFactor { get; set; } = 1.0;
+    }
+
+    private WindowSettings _settings = new();
+    private bool _settingsLoaded;
+
     public MainWindow()
     {
         InitializeComponent();
+        LoadWindowSettings();
         SourceInitialized += Window_SourceInitialized;
         SizeChanged += Window_SizeChanged;
-        StateChanged += (_, _) =>
-        {
-            UpdateWindowFrameAppearance();
-            UpdateWindowControlGlyphs();
-        };
+        StateChanged += (_, _) => UpdateWindowControlGlyphs();
         Loaded += MainWindow_Loaded;
-        Loaded += (_, _) => UpdateWindowFrameAppearance();
+        Closing += (_, _) => SaveWindowSettings();
     }
+
+    private void LoadWindowSettings()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+        try
+        {
+            if (File.Exists(path))
+            {
+                _settings = JsonSerializer.Deserialize<WindowSettings>(File.ReadAllText(path), JsonOptions) ?? new();
+            }
+
+            Width = Clamp(_settings.Width, MinWidth, 5000);
+            Height = Clamp(_settings.Height, MinHeight, 5000);
+            Left = _settings.Left;
+            Top = _settings.Top;
+
+            // Keep the window reachable if the saved coordinates belong to a disconnected monitor.
+            var workArea = SystemParameters.WorkArea;
+            if (Left + Width < workArea.Left + 80 || Left > workArea.Right - 80) Left = workArea.Left + 40;
+            if (Top + 48 > workArea.Bottom || Top < workArea.Top - Height + 80) Top = workArea.Top + 40;
+
+            if (_settings.IsMaximized) WindowState = WindowState.Maximized;
+            _settingsLoaded = true;
+        }
+        catch
+        {
+            _settings = new WindowSettings();
+            _settingsLoaded = true;
+        }
+    }
+
+    private void SaveWindowSettings()
+    {
+        if (!_settingsLoaded) return;
+
+        try
+        {
+            bool maximized = WindowState == WindowState.Maximized;
+            var bounds = RestoreBounds;
+            _settings.Width = Math.Max(MinWidth, maximized ? bounds.Width : ActualWidth);
+            _settings.Height = Math.Max(MinHeight, maximized ? bounds.Height : ActualHeight);
+            _settings.Left = maximized ? bounds.Left : Left;
+            _settings.Top = maximized ? bounds.Top : Top;
+            _settings.IsMaximized = maximized;
+            if (Browser.CoreWebView2 != null)
+                _settings.ZoomFactor = Browser.ZoomFactor;
+
+            string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+            File.WriteAllText(path, JsonSerializer.Serialize(_settings, JsonOptions));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("保存窗口设置失败: " + ex.Message);
+        }
+    }
+
+    private static double Clamp(double value, double min, double max) =>
+        double.IsFinite(value) ? Math.Clamp(value, min, max) : min;
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         try
         {
-            await Browser.EnsureCoreWebView2Async();
+            Directory.CreateDirectory(WebViewDataDirectory);
+            var environment = await CoreWebView2Environment.CreateAsync(
+                browserExecutableFolder: null,
+                userDataFolder: WebViewDataDirectory);
+            await Browser.EnsureCoreWebView2Async(environment);
+
             Browser.CoreWebView2.NavigationCompleted += (_, _) =>
             {
                 if (Browser.Source != null)
                     AddressInput.Text = Browser.Source.ToString();
             };
+
+            Browser.ZoomFactor = Clamp(_settings.ZoomFactor, 0.5, 3.0);
             NavigateBrowser("https://chatgpt.com/");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\n" + ex.Message,
+            MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime，并检查 D:\\GPTLocalAgentData 是否可读写。\\n" + ex.Message,
                 "浏览器初始化失败", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -211,6 +291,11 @@ public partial class MainWindow : Window
         bubble.Child = content;
         ChatMessages.Children.Add(bubble);
     }
+
+    // The custom window chrome does not require extra native initialization here.
+    private void Window_SourceInitialized(object? sender, EventArgs e) { }
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) { }
+    private void UpdateWindowFrameAppearance() { }
 
     private static Color ColorFromHex(string value) =>
         (Color)ColorConverter.ConvertFromString(value);
