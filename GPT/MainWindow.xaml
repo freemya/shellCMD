@@ -155,6 +155,10 @@
                         <TextBlock Text="  /  Desktop" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="A+" ToolTip="放大网页字体" Style="{StaticResource WindowControlButton}" Width="40" Click="FontIncrease_Click"/>
+                        <Button Content="A−" ToolTip="缩小网页字体" Style="{StaticResource WindowControlButton}" Width="40" Click="FontDecrease_Click"/>
+                        <Button Content="A" ToolTip="还原网页字体大小" Style="{StaticResource WindowControlButton}" Width="40" Click="FontReset_Click"/>
+                        <Border Width="1" Height="18" Background="#414852" Margin="5,0"/>
                         <Button Content="—" ToolTip="最小化" Style="{StaticResource WindowControlButton}" Click="Minimize_Click"/>
                         <Button x:Name="MaximizeButton" Content="□" ToolTip="最大化 / 还原" Style="{StaticResource WindowControlButton}" Click="Maximize_Click"/>
                         <Button x:Name="CloseButton" Content="×" ToolTip="关闭" Style="{StaticResource CloseWindowButton}" Click="Close_Click"/>
