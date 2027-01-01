@@ -13,7 +13,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         SourceInitialized += Window_SourceInitialized;
         SizeChanged += Window_SizeChanged;
-        StateChanged += (_, _) => UpdateWindowFrameAppearance();
+        StateChanged += (_, _) =>
+        {
+            UpdateWindowFrameAppearance();
+            UpdateWindowControlGlyphs();
+        };
         Loaded += MainWindow_Loaded;
         Loaded += (_, _) => UpdateWindowFrameAppearance();
     }
@@ -28,7 +32,7 @@ public partial class MainWindow : Window
                 if (Browser.Source != null)
                     AddressInput.Text = Browser.Source.ToString();
             };
-            NavigateBrowser("https://www.bing.com");
+            NavigateBrowser("https://chatgpt.com/");
         }
         catch (Exception ex)
         {
@@ -103,7 +107,17 @@ public partial class MainWindow : Window
     private void ToggleWindowState()
     {
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        MaximizeButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+        UpdateWindowControlGlyphs();
+    }
+
+    private void UpdateWindowControlGlyphs()
+    {
+        if (MaximizeButton != null)
+        {
+            bool maximized = WindowState == WindowState.Maximized;
+            MaximizeButton.Content = maximized ? "❐" : "□";
+            MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
+        }
     }
 
     private void NewChat_Click(object sender, RoutedEventArgs e)
