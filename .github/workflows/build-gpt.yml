@@ -1,4 +1,4 @@
-name: Build GPT Desktop UI (CefSharp Chromium)
+name: Build GPT Desktop Blank Workspace
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
       - name: Build
         run: dotnet build GPT/GPT.csproj -c Release --no-restore
 
-      - name: Publish framework-dependent Windows app
+      - name: Publish Windows app
         run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o artifacts/GPT
 
       - name: Upload publish folder
