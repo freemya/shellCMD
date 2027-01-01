@@ -8,4 +8,4 @@
     <AssemblyName>GPT</AssemblyName>
     <RootNamespace>GPT</RootNamespace>
   </PropertyGroup>
-</Project>
+  <ItemGroup>\n    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />\n  </ItemGroup>\n</Project>
