@@ -12,6 +12,7 @@ public partial class MainWindow : Window
 {
     private const string SettingsFileName = "window-settings.json";
     private const string WebViewDataDirectory = @"D:\GPTLocalAgentData";
+    private const string NewChatImeRecoveryMessage = "gpt-new-chat-ime-recovery";
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private sealed class WindowSettings
@@ -102,6 +103,8 @@ public partial class MainWindow : Window
             {
                 if (Browser.Source != null) AddressInput.Text = Browser.Source.ToString();
             };
+            Browser.CoreWebView2.WebMessageReceived += Browser_WebMessageReceived;
+            await Browser.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(NewChatImeRecoveryScript);
             Browser.ZoomFactor = Clamp(_settings.ZoomFactor, 0.5, 3.0);
             NavigateBrowser("https://chatgpt.com/");
         }
@@ -109,6 +112,74 @@ public partial class MainWindow : Window
         {
             MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime，并检查 D:\\GPTLocalAgentData 是否可读写。\\n" + ex.Message,
                 "浏览器初始化失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    // Detect the ChatGPT web app's own New Chat action. The composer is recreated
+    // during SPA transitions, so restore its DOM focus after the new conversation
+    // surface has settled, then hand focus back to WebView2 asynchronously.
+    private const string NewChatImeRecoveryScript = """
+        (() => {
+          if (window.__gptNewChatImeRecoveryInstalled) return;
+          window.__gptNewChatImeRecoveryInstalled = true;
+
+          document.addEventListener('click', event => {
+            const button = event.target instanceof Element
+              ? event.target.closest('button, [role="button"], a')
+              : null;
+            if (!button) return;
+
+            const label = [
+              button.getAttribute('aria-label') || '',
+              button.getAttribute('data-testid') || '',
+              button.innerText || ''
+            ].join(' ').toLowerCase();
+
+            const isNewChat =
+              button.matches('[data-testid="create-new-chat-button"]') ||
+              /new chat|新建聊天|新聊天|新对话/.test(label);
+            if (!isNewChat) return;
+
+            // ChatGPT replaces the composer asynchronously after starting a chat.
+            [250, 500, 900].forEach(delay => {
+              window.setTimeout(() => {
+                const editor = document.querySelector(
+                  '#prompt-textarea, textarea[placeholder], [contenteditable="true"][data-placeholder]'
+                );
+                if (!editor) return;
+
+                editor.focus({ preventScroll: true });
+                if (document.activeElement === editor) {
+                  window.chrome?.webview?.postMessage('gpt-new-chat-ime-recovery');
+                }
+              }, delay);
+            });
+          }, true);
+        })();
+        """;
+
+    private async void Browser_WebMessageReceived(
+        object? sender,
+        CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (!string.Equals(e.TryGetWebMessageAsString(), NewChatImeRecoveryMessage,
+                StringComparison.Ordinal))
+            return;
+
+        try
+        {
+            // Do not call MoveFocus inside the page's click/activation stack.
+            await Task.Delay(100);
+            if (!IsActive || !Browser.IsVisible || Browser.CoreWebView2 == null)
+                return;
+
+            Browser.Focus();
+            Browser.CoreWebView2Controller.MoveFocus(
+                CoreWebView2MoveFocusReason.Programmatic);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("新会话输入焦点恢复失败: " + ex.Message);
         }
     }
 
