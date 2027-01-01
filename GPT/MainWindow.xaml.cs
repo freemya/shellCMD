@@ -81,7 +81,7 @@ public partial class MainWindow : Window
             _settings.IsMaximized = maximized;
             if (Browser.CoreWebView2 != null) _settings.ZoomFactor = Browser.ZoomFactor;
 
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, SettingsFileName),
+            File.WriteAllText(SettingsFilePath,
                 JsonSerializer.Serialize(_settings, JsonOptions));
         }
         catch (Exception ex)
