@@ -1,4 +1,4 @@
-name: Build GPT Desktop UI
+name: Build GPT Desktop UI (70% WebView Zoom)
 
 on:
   push:
