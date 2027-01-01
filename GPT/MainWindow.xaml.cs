@@ -31,8 +31,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         LoadWindowSettings();
-        SourceInitialized += Window_SourceInitialized;
-        SizeChanged += Window_SizeChanged;
         StateChanged += (_, _) => UpdateWindowControlGlyphs();
         Loaded += MainWindow_Loaded;
         Closing += (_, _) => SaveWindowSettings();
@@ -79,8 +77,13 @@ public partial class MainWindow : Window
             _settings.IsMaximized = maximized;
             if (Browser.CoreWebView2 != null) _settings.ZoomFactor = Browser.ZoomFactor;
 
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, SettingsFileName),
-                JsonSerializer.Serialize(_settings, JsonOptions));
+            string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+            string tempPath = path + ".tmp";
+            string json = JsonSerializer.Serialize(_settings, JsonOptions);
+
+            // Write to a temporary file first so an interrupted shutdown cannot corrupt settings.
+            File.WriteAllText(tempPath, json);
+            File.Move(tempPath, path, overwrite: true);
         }
         catch (Exception ex)
         {
