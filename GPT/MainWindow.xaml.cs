@@ -21,7 +21,7 @@ public partial class MainWindow : Window
         public double Left { get; set; } = 100;
         public double Top { get; set; } = 100;
         public bool IsMaximized { get; set; }
-        public double ZoomFactor { get; set; } = 1.0;
+        public double ZoomFactor { get; set; } = 0.7;
     }
 
     private WindowSettings _settings = new();
@@ -105,7 +105,7 @@ public partial class MainWindow : Window
             {
                 if (Browser.Source != null) AddressInput.Text = Browser.Source.ToString();
             };
-            Browser.ZoomFactor = Clamp(_settings.ZoomFactor, 0.5, 3.0);
+            Browser.ZoomFactor = 0.7; // Start the embedded webpage at 70% zoom.
             NavigateBrowser("https://chatgpt.com/");
         }
         catch (Exception ex)
