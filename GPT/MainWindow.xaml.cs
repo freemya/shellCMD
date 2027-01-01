@@ -11,7 +11,7 @@ namespace GPT;
 public partial class MainWindow : Window
 {
     private const string SettingsFileName = "window-settings.json";
-    private const string DataDirectory = @"D:\GPTLocalAgentData";
+    private static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GPTDesktop", "WebView2");
     private static string SettingsFilePath => Path.Combine(DataDirectory, SettingsFileName);
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
@@ -31,10 +31,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Directory.CreateDirectory(DataDirectory);
         LoadWindowSettings();
-        SourceInitialized += Window_SourceInitialized;
-        SizeChanged += Window_SizeChanged;
         StateChanged += (_, _) => UpdateWindowControlGlyphs();
         Loaded += MainWindow_Loaded;
         Closing += (_, _) => SaveWindowSettings();
@@ -109,7 +106,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime，并检查 D:\\GPTLocalAgentData 是否可读写。\\n" + ex.Message,
+            MessageBox.Show("网页浏览器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime，并检查用户本地应用数据目录是否可读写。\n" + ex.Message,
                 "浏览器初始化失败", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
