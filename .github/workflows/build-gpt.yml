@@ -1,8 +1,8 @@
-name: Build GPT Desktop v1.0
+name: Build GPT Desktop v1.1
 
 on:
   push:
-    branches: [GPT, GPT-restored]
+    branches: [GPT, GPT-restored, GPT-v1.1-imefix]
     paths:
       - 'GPT/**'
       - '.github/workflows/build-gpt.yml'
