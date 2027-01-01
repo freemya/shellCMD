@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 10
+      - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -29,14 +29,14 @@ jobs:
       - name: Build
         run: dotnet build GPT/GPT.csproj -c Release --no-restore
 
-      - name: Publish self-contained Windows app
-        run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o artifacts/GPT
+      - name: Publish framework-dependent Windows app
+        run: dotnet publish GPT/GPT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/GPT
 
       - name: Upload publish folder
         uses: actions/upload-artifact@v4
         with:
-          name: GPT-Desktop-win-x64
+          name: GPT-Desktop-win-x64-framework-dependent
           path: artifacts/GPT/
           if-no-files-found: error
           retention-days: 30
-# v1.2 self-contained publish so .NET Desktop Runtime does not need to be preinstalled.
+# Framework-dependent: .NET Desktop Runtime is not bundled; install the matching .NET 10 Desktop Runtime on the target PC.
