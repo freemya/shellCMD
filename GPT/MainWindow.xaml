@@ -162,188 +162,44 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="1" Margin="8,0,8,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="258"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- 左侧工作区 -->
-                <Border Grid.Column="0" Background="{StaticResource SidebarBg}" CornerRadius="21" Margin="0,0,8,0">
-                    <DockPanel Margin="15">
-                        <StackPanel DockPanel.Dock="Top">
-                            <Button Style="{StaticResource PillButton}" Content="＋    新建对话"
-                                    Background="#2D333B" Padding="15,13" Margin="0,2,0,22"
-                                    Click="NewChat_Click"/>
-                            <TextBlock Text="工作区" Foreground="{StaticResource Muted}" FontSize="11"
-                                       FontWeight="SemiBold" Margin="8,0,0,9"/>
-                            <Button Style="{StaticResource QuietButton}" Content="⌕    搜索对话" Margin="0,1"/>
-                            <Button Style="{StaticResource QuietButton}" Content="▤    最近对话" Margin="0,1"/>
-                            <Button Style="{StaticResource QuietButton}" Content="▧    GPTs" Margin="0,1"/>
-                            <Button Style="{StaticResource QuietButton}" Content="▦    项目" Margin="0,1"/>
-                            <TextBlock Text="最近" Foreground="{StaticResource Muted}" FontSize="11"
-                                       FontWeight="SemiBold" Margin="8,26,0,8"/>
-                            <StackPanel x:Name="RecentChats">
-                                <Button Style="{StaticResource QuietButton}" Content="新的想法与计划" Margin="0,1" FontSize="12"/>
-                                <Button Style="{StaticResource QuietButton}" Content="代码重构建议" Margin="0,1" FontSize="12"/>
-                                <Button Style="{StaticResource QuietButton}" Content="设计一个桌面界面" Margin="0,1" FontSize="12"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <StackPanel DockPanel.Dock="Bottom">
-                            <Border Height="1" Background="{StaticResource Stroke}" Margin="2,8,2,14"/>
-                            <Button Style="{StaticResource QuietButton}" Content="⚙    设置" Margin="0,0,0,7"/>
-                            <Border Background="#2B3037" CornerRadius="16" Padding="11">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="36"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="34" Height="34" CornerRadius="17" Background="#38584E">
-                                        <TextBlock Text="G" Foreground="#DDF5EB" FontWeight="Bold"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="GPT Desktop" FontSize="12" FontWeight="SemiBold"/>
-                                        <TextBlock Text="本地 UI 原型" FontSize="10" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="···" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
-                                </Grid>
-                            </Border>
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
-
-                <!-- 主工作区：70% Web 浏览器 + 30% 对话面板 -->
-                <Grid Grid.Column="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="7*"/>
-                        <ColumnDefinition Width="3*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Background="#191C21" CornerRadius="21" Margin="0,0,8,0">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="58"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="18,0,18,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="网页浏览" FontSize="14" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                <Button Grid.Column="1" Content="‹" Style="{StaticResource RoundIconButton}"
-                                        Width="32" Height="32" Margin="0,0,6,0" Click="BrowserBack_Click"
-                                        ToolTip="后退"/>
-                                <Button Grid.Column="2" Content="›" Style="{StaticResource RoundIconButton}"
-                                        Width="32" Height="32" Margin="0,0,10,0" Click="BrowserForward_Click"
-                                        ToolTip="前进"/>
-                                <Border Grid.Column="3" Background="#252A31" BorderBrush="#424953"
-                                        BorderThickness="1" CornerRadius="13" Padding="10,0" Height="36">
-                                    <TextBox x:Name="AddressInput" Background="Transparent" BorderThickness="0"
-                                             Foreground="#E8EAED" FontSize="12" VerticalContentAlignment="Center"
-                                             Text="https://www.bing.com" KeyDown="AddressInput_KeyDown"/>
-                                </Border>
-                                <Button Grid.Column="4" Content="前往" Style="{StaticResource PillButton}"
-                                        Padding="13,8" Margin="8,0,0,0" Click="BrowserNavigate_Click"/>
-                            </Grid>
-                            <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="0,0,18,18"
-                                    Margin="10,0,10,10" ClipToBounds="True">
-                                <wv2:WebView2 x:Name="Browser" DefaultBackgroundColor="#FFFFFF"/>
-                            </Border>
-                        </Grid>
-                    </Border>
-
-                    <Border Grid.Column="1" Background="#191C21" CornerRadius="21">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="58"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="17,0,14,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="ChatGPT" FontSize="14" FontWeight="SemiBold"/>
-                                    <Border Background="#2A3037" CornerRadius="9" Padding="7,3" Margin="8,0,0,0">
-                                        <TextBlock Text="本地原型" FontSize="9" Foreground="#AEB5BE"/>
-                                    </Border>
-                                </StackPanel>
-                                <Button Grid.Column="1" Style="{StaticResource QuietButton}" Content="分享 ↗"
-                                        Padding="8,6" FontSize="10"/>
-                            </Grid>
-                            <ScrollViewer x:Name="ConversationScroll" Grid.Row="1"
-                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <StackPanel x:Name="ChatMessages" Margin="13,20,13,18">
-                                    <StackPanel x:Name="WelcomePanel" HorizontalAlignment="Center" Margin="0,28,0,20">
-                                        <Border Width="48" Height="48" CornerRadius="24" Background="#203B34"
-                                                HorizontalAlignment="Center">
-                                            <TextBlock Text="✳" Foreground="#10A37F" FontSize="27"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Text="有什么我可以帮忙的？" Foreground="#F0F1F2"
-                                                   FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
-                                                   TextAlignment="Center" HorizontalAlignment="Center"
-                                                   Margin="0,16,0,7"/>
-                                        <TextBlock Text="提出问题，开始新对话" Foreground="{StaticResource Muted}"
-                                                   FontSize="10" TextWrapping="Wrap" TextAlignment="Center"
-                                                   HorizontalAlignment="Center"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </ScrollViewer>
-                            <StackPanel Grid.Row="2" Margin="12,7,12,17">
-                                <Border Background="#252A31" BorderBrush="#424953" BorderThickness="1"
-                                        CornerRadius="19" Padding="10,8">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-                                        <TextBox x:Name="PromptInput" Grid.Row="0" MinHeight="54" MaxHeight="120"
-                                                 Background="Transparent" Foreground="#F0F1F2" BorderThickness="0"
-                                                 Padding="4,5" FontSize="12" TextWrapping="Wrap"
-                                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-                                                 VerticalContentAlignment="Center"
-                                                 ToolTip="输入消息（Ctrl+Enter 发送）"
-                                                 KeyDown="PromptInput_KeyDown"/>
-                                        <Grid Grid.Row="1" Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="＋  工具" Foreground="{StaticResource Muted}"
-                                                       FontSize="10" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="1" Width="34" Height="34" Background="#10A37F"
-                                                    Foreground="White" BorderThickness="0" Content="↑"
-                                                    FontSize="18" FontWeight="SemiBold" Cursor="Hand"
-                                                    Click="Send_Click">
-                                                <Button.Template>
-                                                    <ControlTemplate TargetType="{x:Type Button}">
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="17">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Button.Template>
-                                            </Button>
-                                        </Grid>
-                                    </Grid>
-                                </Border>
-                                <TextBlock Text="本地 UI 原型 · 未连接 AI 服务" Foreground="#737B85"
-                                           FontSize="9" TextWrapping="Wrap" TextAlignment="Center"
-                                           HorizontalAlignment="Center" Margin="0,7,0,0"/>
-                            </StackPanel>
-                        </Grid>
+            <!-- 单一主工作区：仅保留网页浏览窗口 -->
+            <Border Grid.Row="1" Background="#191C21" CornerRadius="21" Margin="8,0,8,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="58"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="18,0,18,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="网页浏览" FontSize="14" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <Button Grid.Column="1" Content="‹" Style="{StaticResource RoundIconButton}"
+                                Width="32" Height="32" Margin="0,0,6,0" Click="BrowserBack_Click"
+                                ToolTip="后退"/>
+                        <Button Grid.Column="2" Content="›" Style="{StaticResource RoundIconButton}"
+                                Width="32" Height="32" Margin="0,0,10,0" Click="BrowserForward_Click"
+                                ToolTip="前进"/>
+                        <Border Grid.Column="3" Background="#252A31" BorderBrush="#424953"
+                                BorderThickness="1" CornerRadius="13" Padding="10,0" Height="36">
+                            <TextBox x:Name="AddressInput" Background="Transparent" BorderThickness="0"
+                                     Foreground="#E8EAED" FontSize="12" VerticalContentAlignment="Center"
+                                     Text="https://www.bing.com" KeyDown="AddressInput_KeyDown"/>
+                        </Border>
+                        <Button Grid.Column="4" Content="前往" Style="{StaticResource PillButton}"
+                                Padding="13,8" Margin="8,0,0,0" Click="BrowserNavigate_Click"/>
+                    </Grid>
+                    <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="0,0,18,18"
+                            Margin="10,0,10,10" ClipToBounds="True">
+                        <wv2:WebView2 x:Name="Browser" DefaultBackgroundColor="#FFFFFF"/>
                     </Border>
                 </Grid>
-            </Grid>
+            </Border>
         </Grid>
     </Border>
 </Window>
