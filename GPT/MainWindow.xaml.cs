@@ -292,11 +292,6 @@ public partial class MainWindow : Window
         ChatMessages.Children.Add(bubble);
     }
 
-    // The custom window chrome does not require extra native initialization here.
-    private void Window_SourceInitialized(object? sender, EventArgs e) { }
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) { }
-    private void UpdateWindowFrameAppearance() { }
-
     private static Color ColorFromHex(string value) =>
         (Color)ColorConverter.ConvertFromString(value);
 }
