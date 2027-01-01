@@ -8,13 +8,13 @@
         FontFamily="Segoe UI" Foreground="#ECEDEF">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="AppBg" Color="#17191D"/>
-        <SolidColorBrush x:Key="SidebarBg" Color="#202329"/>
-        <SolidColorBrush x:Key="Surface" Color="#252930"/>
-        <SolidColorBrush x:Key="SurfaceHover" Color="#30353D"/>
-        <SolidColorBrush x:Key="Stroke" Color="#383E47"/>
-        <SolidColorBrush x:Key="Muted" Color="#9299A3"/>
-        <SolidColorBrush x:Key="Accent" Color="#10A37F"/>
+        <SolidColorBrush x:Key="AppBg" Color="#0B1424"/>
+        <SolidColorBrush x:Key="SidebarBg" Color="#101D33"/>
+        <SolidColorBrush x:Key="Surface" Color="#14243D"/>
+        <SolidColorBrush x:Key="SurfaceHover" Color="#1C3150"/>
+        <SolidColorBrush x:Key="Stroke" Color="#29415F"/>
+        <SolidColorBrush x:Key="Muted" Color="#91A6C2"/>
+        <SolidColorBrush x:Key="Accent" Color="#4DA3FF"/>
 
         <Style x:Key="PillButton" TargetType="{x:Type Button}">
             <Setter Property="Foreground" Value="#E9EAEC"/>
@@ -33,7 +33,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#363C45"/>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#29466B"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.78"/>
@@ -56,7 +56,7 @@
             <Setter Property="Width" Value="38"/>
             <Setter Property="Height" Value="38"/>
             <Setter Property="Foreground" Value="#D8DCE1"/>
-            <Setter Property="Background" Value="#30353D"/>
+            <Setter Property="Background" Value="#1C3150"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -68,7 +68,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="IconBorder" Property="Background" Value="#414852"/>
+                                <Setter TargetName="IconBorder" Property="Background" Value="#355779"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -92,11 +92,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ControlSurface" Property="Background" Value="#363C45"/>
+                                <Setter TargetName="ControlSurface" Property="Background" Value="#29466B"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ControlSurface" Property="Background" Value="#454D58"/>
+                                <Setter TargetName="ControlSurface" Property="Background" Value="#42658D"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -141,15 +141,15 @@
             </Grid.RowDefinitions>
 
             <!-- 自绘标题栏 -->
-            <Border Grid.Row="0" Background="#1D2025" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Border Grid.Row="0" Background="#101D33" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
-                        <Border Width="25" Height="25" CornerRadius="7" Background="#0A2752" BorderBrush="#326FB1" BorderThickness="1" Margin="0,0,10,0">
-                            <TextBlock Text="✦" Foreground="#F2F8FF" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="25" Height="25" CornerRadius="7" Background="#123B70" BorderBrush="#4D91D8" BorderThickness="1" Margin="0,0,10,0">
+                            <TextBlock Text="✦" Foreground="#F2F7FF" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="GPT 免费版 1.0" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <TextBlock Text="  /  Desktop" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
@@ -158,7 +158,7 @@
                         <Button Content="A+" ToolTip="放大网页字体" Style="{StaticResource WindowControlButton}" Width="40" Click="FontIncrease_Click"/>
                         <Button Content="A−" ToolTip="缩小网页字体" Style="{StaticResource WindowControlButton}" Width="40" Click="FontDecrease_Click"/>
                         <Button Content="A" ToolTip="还原网页字体大小" Style="{StaticResource WindowControlButton}" Width="40" Click="FontReset_Click"/>
-                        <Border Width="1" Height="18" Background="#414852" Margin="5,0"/>
+                        <Border Width="1" Height="18" Background="#355779" Margin="5,0"/>
                         <Button Content="—" ToolTip="最小化" Style="{StaticResource WindowControlButton}" Click="Minimize_Click"/>
                         <Button x:Name="MaximizeButton" Content="□" ToolTip="最大化 / 还原" Style="{StaticResource WindowControlButton}" Click="Maximize_Click"/>
                         <Button x:Name="CloseButton" Content="×" ToolTip="关闭" Style="{StaticResource CloseWindowButton}" Click="Close_Click"/>
@@ -167,7 +167,7 @@
             </Border>
 
             <!-- 单一主工作区：仅保留网页浏览窗口 -->
-            <Border Grid.Row="1" Background="#191C21" CornerRadius="21" Margin="8,0,8,8">
+            <Border Grid.Row="1" Background="#0D192B" CornerRadius="21" Margin="8,0,8,8">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="58"/>
@@ -189,7 +189,7 @@
                         <Button Grid.Column="2" Content="›" Style="{StaticResource RoundIconButton}"
                                 Width="32" Height="32" Margin="0,0,10,0" Click="BrowserForward_Click"
                                 ToolTip="前进"/>
-                        <Border Grid.Column="3" Background="#252A31" BorderBrush="#424953"
+                        <Border Grid.Column="3" Background="#14243D" BorderBrush="#355779"
                                 BorderThickness="1" CornerRadius="13" Padding="10,0" Height="36">
                             <TextBox x:Name="AddressInput" Background="Transparent" BorderThickness="0"
                                      Foreground="#E8EAED" FontSize="12" VerticalContentAlignment="Center"
