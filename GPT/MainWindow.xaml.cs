@@ -4,18 +4,21 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using CefSharp;
 
 namespace GPT;
 
 public partial class MainWindow : Window
 {
     private const string SettingsFileName = "window-settings.json";
+    private const string HomeAddress = "https://chatgpt.com/";
+    private const double DefaultZoomLevel = -1.957; // CEF zoom level corresponding to approximately 70%.
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private sealed class WindowSettings
     {
-        public double Width { get; set; } = 1440;
-        public double Height { get; set; } = 920;
+        public double Width { get; set; } = 1120;
+        public double Height { get; set; } = 760;
         public double Left { get; set; } = 100;
         public double Top { get; set; } = 100;
         public bool IsMaximized { get; set; }
@@ -28,6 +31,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         LoadWindowSettings();
+
+        Browser.IsBrowserInitializedChanged += Browser_IsBrowserInitializedChanged;
+        Browser.AddressChanged += Browser_AddressChanged;
+        Browser.LoadingStateChanged += Browser_LoadingStateChanged;
+
         SourceInitialized += Window_SourceInitialized;
         SizeChanged += Window_SizeChanged;
         StateChanged += (_, _) =>
@@ -37,6 +45,32 @@ public partial class MainWindow : Window
         };
         Loaded += (_, _) => UpdateWindowFrameAppearance();
         Closing += (_, _) => SaveWindowSettings();
+    }
+
+    private void Browser_IsBrowserInitializedChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue)
+        {
+            Browser.ZoomLevel = DefaultZoomLevel;
+            Dispatcher.BeginInvoke(() =>
+            {
+                BrowserStatus.Text = "已连接互联网 · Chromium 内核";
+                AddressInput.Text = Browser.Address ?? HomeAddress;
+            });
+        }
+    }
+
+    private void Browser_AddressChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
+    {
+        Dispatcher.BeginInvoke(() => AddressInput.Text = Browser.Address ?? string.Empty);
+    }
+
+    private void Browser_LoadingStateChanged(object sender, LoadingStateChangedEventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            BrowserStatus.Text = e.IsLoading ? "正在加载网页…" : "网页已加载";
+        });
     }
 
     private void LoadWindowSettings()
@@ -81,10 +115,7 @@ public partial class MainWindow : Window
 
             string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
             string tempPath = path + ".tmp";
-            string json = JsonSerializer.Serialize(_settings, JsonOptions);
-
-            // Write to a temporary file first so an interrupted shutdown cannot corrupt settings.
-            File.WriteAllText(tempPath, json);
+            File.WriteAllText(tempPath, JsonSerializer.Serialize(_settings, JsonOptions));
             File.Move(tempPath, path, overwrite: true);
         }
         catch (Exception ex)
@@ -95,6 +126,60 @@ public partial class MainWindow : Window
 
     private static double Clamp(double value, double min, double max) =>
         double.IsFinite(value) ? Math.Clamp(value, min, max) : min;
+
+    private void BrowserBack_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.IsBrowserInitialized && Browser.CanGoBack) Browser.Back();
+    }
+
+    private void BrowserForward_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.IsBrowserInitialized && Browser.CanGoForward) Browser.Forward();
+    }
+
+    private void BrowserReload_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.IsBrowserInitialized) Browser.Reload();
+    }
+
+    private void BrowserNavigate_Click(object sender, RoutedEventArgs e) => NavigateFromAddress();
+
+    private void AddressInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            NavigateFromAddress();
+        }
+    }
+
+    private void NavigateFromAddress()
+    {
+        string address = AddressInput.Text.Trim();
+        if (address.Length == 0) return;
+
+        if (!address.Contains("://", StringComparison.Ordinal))
+        {
+            address = address.Contains(' ')
+                ? "https://www.google.com/search?q=" + Uri.EscapeDataString(address)
+                : "https://" + address;
+        }
+
+        if (Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            Browser.Address = uri.ToString();
+        }
+    }
+
+    private void ChatGptHome_Click(object sender, RoutedEventArgs e) => Browser.Address = HomeAddress;
+    private void BrowserHome_Click(object sender, RoutedEventArgs e) => Browser.Address = HomeAddress;
+
+    private void ZoomReset_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.IsBrowserInitialized)
+            Browser.ZoomLevel = DefaultZoomLevel;
+    }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -109,14 +194,17 @@ public partial class MainWindow : Window
         else { try { DragMove(); } catch (InvalidOperationException) { } }
         e.Handled = true;
     }
+
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleWindowState();
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
     private void ToggleWindowState()
     {
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         UpdateWindowControlGlyphs();
     }
+
     private void UpdateWindowControlGlyphs()
     {
         if (MaximizeButton != null)
@@ -126,52 +214,4 @@ public partial class MainWindow : Window
             MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
         }
     }
-    private void NewChat_Click(object sender, RoutedEventArgs e)
-    {
-        ChatMessages.Children.Clear();
-        ChatMessages.Children.Add(WelcomePanel);
-        PromptInput.Clear();
-        PromptInput.Focus();
-    }
-    private void Send_Click(object sender, RoutedEventArgs e) => SendPrompt();
-    private void PromptInput_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; SendPrompt(); }
-    }
-    private void SendPrompt()
-    {
-        string message = PromptInput.Text.Trim();
-        if (message.Length == 0) return;
-        if (WelcomePanel.Parent is Panel parent) parent.Children.Remove(WelcomePanel);
-        AddMessage(message, true);
-        AddMessage("这是 GPT 桌面界面的交互预览。当前版本尚未连接模型服务，因此不会生成真实 AI 回复。", false);
-        PromptInput.Clear();
-        ConversationScroll.ScrollToEnd();
-        PromptInput.Focus();
-    }
-    private void AddMessage(string message, bool isUser)
-    {
-        var bubble = new Border
-        {
-            Background = new SolidColorBrush(ColorFromHex(isUser ? "#30353D" : "#22272E")),
-            BorderBrush = new SolidColorBrush(ColorFromHex(isUser ? "#30353D" : "#343B44")),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(isUser ? 22 : 19),
-            Padding = new Thickness(19, 15, 19, 15), Margin = new Thickness(isUser ? 100 : 0, 10, isUser ? 0 : 100, 10),
-            HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Stretch, MaxWidth = 720
-        };
-        var content = new StackPanel();
-        if (!isUser) content.Children.Add(new TextBlock
-        {
-            Text = "✳  GPT", Foreground = new SolidColorBrush(ColorFromHex("#10A37F")),
-            FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 9)
-        });
-        content.Children.Add(new TextBlock
-        {
-            Text = message, Foreground = new SolidColorBrush(ColorFromHex("#ECEDEF")),
-            FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 23
-        });
-        bubble.Child = content;
-        ChatMessages.Children.Add(bubble);
-    }
-    private static Color ColorFromHex(string value) => (Color)ColorConverter.ConvertFromString(value);
 }
