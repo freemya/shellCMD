@@ -200,6 +200,15 @@
                     </Border>
                 </Grid>
             </Border>
+            <!-- 隐藏的兼容控件：保留现有代码后置引用，不显示在界面 -->
+            <Grid Visibility="Collapsed" IsHitTestVisible="False">
+                <ScrollViewer x:Name="ConversationScroll">
+                    <StackPanel x:Name="ChatMessages">
+                        <StackPanel x:Name="WelcomePanel"/>
+                    </StackPanel>
+                </ScrollViewer>
+                <TextBox x:Name="PromptInput" KeyDown="PromptInput_KeyDown"/>
+            </Grid>
         </Grid>
     </Border>
 </Window>
