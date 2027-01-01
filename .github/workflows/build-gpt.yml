@@ -2,7 +2,7 @@ name: Build GPT Desktop UI
 
 on:
   push:
-    branches: [GPT]
+    branches: [GPT, GPT-restored]
     paths:
       - 'GPT/**'
       - '.github/workflows/build-gpt.yml'
