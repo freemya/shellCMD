@@ -140,20 +140,30 @@ public partial class MainWindow : Window
               /new chat|新建聊天|新聊天|新对话/.test(label);
             if (!isNewChat) return;
 
-            // ChatGPT replaces the composer asynchronously after starting a chat.
-            [250, 500, 900].forEach(delay => {
-              window.setTimeout(() => {
-                const editor = document.querySelector(
-                  '#prompt-textarea, textarea[placeholder], [contenteditable="true"][data-placeholder]'
-                );
-                if (!editor) return;
+            // Wait for the SPA route or composer node to change before restoring focus.
+            const initialUrl = location.href;
+            const initialEditor = document.querySelector(
+              '#prompt-textarea, textarea[placeholder], [contenteditable="true"][data-placeholder]'
+            );
+            let attempts = 0;
+            const timer = window.setInterval(() => {
+              attempts++;
+              const editor = document.querySelector(
+                '#prompt-textarea, textarea[placeholder], [contenteditable="true"][data-placeholder]'
+              );
+              const transitionObserved =
+                location.href !== initialUrl || (editor && editor !== initialEditor);
 
+              if (editor && (transitionObserved || attempts >= 8)) {
+                window.clearInterval(timer);
                 editor.focus({ preventScroll: true });
                 if (document.activeElement === editor) {
                   window.chrome?.webview?.postMessage('gpt-new-chat-ime-recovery');
                 }
-              }, delay);
-            });
+              } else if (attempts >= 12) {
+                window.clearInterval(timer);
+              }
+            }, 150);
           }, true);
         })();
         """;
