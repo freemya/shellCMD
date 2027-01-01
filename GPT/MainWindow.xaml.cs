@@ -28,7 +28,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         LoadWindowSettings();
-        StateChanged += (_, _) => UpdateWindowControlGlyphs();
+        SourceInitialized += Window_SourceInitialized;
+        SizeChanged += Window_SizeChanged;
+        StateChanged += (_, _) =>
+        {
+            UpdateWindowControlGlyphs();
+            UpdateWindowFrameAppearance();
+        };
+        Loaded += (_, _) => UpdateWindowFrameAppearance();
         Closing += (_, _) => SaveWindowSettings();
     }
 
