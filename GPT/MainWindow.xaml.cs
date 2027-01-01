@@ -65,7 +65,7 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(new Action(() => AddressInput.Text = Browser.Address ?? string.Empty));
     }
 
-    private void Browser_LoadingStateChanged(object sender, LoadingStateChangedEventArgs e)
+    private void Browser_LoadingStateChanged(object? sender, LoadingStateChangedEventArgs e)
     {
         Dispatcher.BeginInvoke(new Action(() =>
         {
