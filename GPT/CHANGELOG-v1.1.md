@@ -6,7 +6,8 @@
 
 - 监听 ChatGPT 网页端“新建聊天/新建会话”按钮。
 - 在 SPA 页面切换后重试定位并聚焦新会话编辑器。
-- 编辑器获得 DOM 焦点后，延迟 100 ms 调用 WebView2 的 `MoveFocus(Programmatic)`，避免在网页点击事件栈内同步切换宿主焦点。
+- 编辑器获得 DOM 焦点后，延迟 100 ms，并通过 WPF Dispatcher 的 Input 优先级调用 `WebView2.Focus()` 恢复宿主键盘焦点。
+- 移除 WPF `WebView2` 控件不支持的 `CoreWebView2Controller` 调用，修复 CI 编译错误。
 - 将程序集版本号更新为 1.1.0。
 
 ## 验证状态
