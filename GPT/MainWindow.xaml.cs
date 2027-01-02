@@ -178,14 +178,18 @@ public partial class MainWindow : Window
 
         try
         {
-            // Do not call MoveFocus inside the page's click/activation stack.
+            // Let the SPA finish its transition, then restore WPF keyboard focus.
+            // The WPF WebView2 control does not expose CoreWebView2Controller;
+            // its Focus() method is the supported host-side focus entry point.
             await Task.Delay(100);
-            if (!IsActive || !Browser.IsVisible || Browser.CoreWebView2 == null)
-                return;
 
-            Browser.Focus();
-            Browser.CoreWebView2Controller.MoveFocus(
-                CoreWebView2MoveFocusReason.Programmatic);
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (!IsActive || !Browser.IsVisible || Browser.CoreWebView2 == null)
+                    return;
+
+                Browser.Focus();
+            }, System.Windows.Threading.DispatcherPriority.Input);
         }
         catch (Exception ex)
         {
